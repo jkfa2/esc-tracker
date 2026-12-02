@@ -36,6 +36,9 @@ watchers:
     url: https://example.com/dossier/
     mode: links
     notify_title_changes: true     # adds "✏️ old title → new title" messages
+    # Number-only changes ("28 → 38 minutes ago") are ignored. If the link text contains a time whose WORDS
+    # change too ("minutes ago" → "hours ago"), cut it out of the text:
+    # strip_patterns: ['\d+\s+(?:seconden?|minuut|minuten|uur|uren|dag(?:en)?|we(?:ek|ken)|maand(?:en)?)\s+geleden']
     # selector: "main"
 
   # ── Page that only lists IDs (even inside HTML comments); every ID is a small item on its own URL ──

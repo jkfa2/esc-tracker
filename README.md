@@ -68,9 +68,17 @@ From the sites already in the config: the San Marino casting page is `text`, and
 
 **Links mode and changed titles:** by default `links` only looks at URLs, so if an existing link gets a new title
 (a live blog that keeps its URL), you won't hear about it. Add `notify_title_changes: true` and you also get
-`✏️ old title → new title`. Leave it off for pages whose link text contains counters or times
-("Comments (12)", "2 hours ago"), because those change constantly. Links that have no text are ignored, and
-`keywords` also apply (the old or the new title must match).
+`✏️ old title → new title`. A change that consists only of numbers ("Comments (12)" → "Comments (13)",
+"28 minutes ago" → "38 minutes ago") is ignored, because those change constantly. If you do want
+those (a score in a headline, say), add `title_numbers: true`. Links that have no text are ignored, and
+`keywords` also apply (the old or the new title must match). When a long title starts the same before and after,
+the message is cut around the first difference, so you can see what changed.
+
+If the link text contains a time that also changes its words ("28 minutes ago" → "2 hours ago"), cut it out
+with `strip_patterns` (a list of regexes that are removed from every link text before anything is compared or
+shown). Dutch example:
+`strip_patterns: ['\d+\s+(?:seconden?|minuut|minuten|uur|uren|dag(?:en)?|we(?:ek|ken)|maand(?:en)?)\s+geleden']`.
+Use single quotes, because of the backslashes.
 
 **Tables in `mode: text` (`table_rows: true`):** by default every table cell is its own line, so when a casting
 list moves "Name" from 11:00 to 11:30 you only see `-Name` and `+Name`, without the times. With `table_rows: true`

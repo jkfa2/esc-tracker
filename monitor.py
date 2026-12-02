@@ -912,12 +912,39 @@ def check_matches(w: dict, prev: dict | None, ctx: Ctx):
     return state, [Note(f"{len(found)} new item(s)", "\n".join(bullets("🆕", found, 20)), w["url"])]
 
 
+_NUM = re.compile(r"\d+")
+
+
+def _strip_text(text: str | None, pats: list[re.Pattern]) -> str:
+    for p in pats:
+        text = p.sub("", text or "")
+    return " ".join((text or "").split())
+
+
+def _title_change(old: str, new: str, url: str) -> str:
+    """'old → [new](url)'. Long titles that start the same are cut around the first difference,
+    so the message shows what actually changed instead of two identical beginnings."""
+    o, n = clean(old, 2000), clean(new, 2000)
+    k = 0
+    while k < min(len(o), len(n)) and o[k] == n[k]:
+        k += 1
+    if k > 60:  # the first 100 characters would look identical
+        start = max(0, k - 30)
+        o, n = "…" + o[start:start + 90], "…" + n[start:start + 90]
+    else:
+        o, n = o[:100], n[:100]
+    return f"{o} → {md_link(n, url)}"
+
+
 def check_page(w: dict, prev: dict | None, ctx: Ctx):
     if w.get("mode") == "matches":
         return check_matches(w, prev, ctx)
     cur = extract(ctx.get(w["url"], w).content, w)
     kw = compile_keywords(w)
     if w.get("mode") == "links":
+        strip = [re.compile(p, re.I) for p in w.get("strip_patterns", [])]
+        if strip:  # cut things like "28 minutes ago" out of the link text, before anything is compared or shown
+            cur = {u: _strip_text(t, strip) for u, t in cur.items()}
         seen = dict((prev or {}).get("links", {}))
         new = {u: t for u, t in cur.items() if u not in seen}
         merged = {**seen, **new}
@@ -925,8 +952,12 @@ def check_page(w: dict, prev: dict | None, ctx: Ctx):
         changed: dict[str, tuple[str, str]] = {}
         if w.get("notify_title_changes"):
             for u, t in cur.items():
-                old = seen.get(u)
+                old = _strip_text(seen.get(u), strip) if strip else seen.get(u)
                 if u in seen and old and t and old != t:  # ignore links that had/have no text
+                    # "28 minutes ago" -> "38 minutes ago" is not a new title: skip changes that are only numbers
+                    # (title_numbers: true brings them back, e.g. for a score in a headline)
+                    if not w.get("title_numbers") and _NUM.sub("#", old) == _NUM.sub("#", t):
+                        continue
                     changed[u] = (old, t)
                     merged[u] = t
         if len(merged) > 3000:
@@ -938,7 +969,7 @@ def check_page(w: dict, prev: dict | None, ctx: Ctx):
             return state, []
         lines = bullets("🆕", [md_link(t or u, u) + (ctx.tline(w, t) if i < 20 else "")
                                for i, (u, t) in enumerate(new.items())], 20)
-        lines += bullets("✏️", [f"{clean(o, 100)} → {md_link(clean(n, 100), u)}" + (ctx.tline(w, n) if i < 10 else "")
+        lines += bullets("✏️", [_title_change(o, n, u) + (ctx.tline(w, n) if i < 10 else "")
                                 for i, (u, (o, n)) in enumerate(changed.items())], 10)
         parts = ([f"{len(new)} new link(s)"] if new else []) + ([f"{len(changed)} title change(s)"] if changed else [])
         return state, [Note(", ".join(parts), "\n".join(lines), w["url"])]
@@ -1165,7 +1196,7 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
     for batch in batches:
         for _ in range(4):
             r = requests.post(webhook, json={"embeds": batch, "username": "Tall Top Tipster",
-                                             "avatar_url": "https://i.ibb.co/C4dXWvf/mg.png",
+                                             "avatar_url": "https://i.ibb.co/YTXt6c1x/mg.png",
                                              "allowed_mentions": {"parse": []}}, timeout=20)
             if r.status_code == 429:
                 time.sleep(float(r.json().get("retry_after", 2)) + 0.5)
@@ -1352,7 +1383,7 @@ def load_config() -> tuple[dict, list[dict]]:
 
 
 _LIST_KEYS = ("exclude_selectors", "ignore_patterns", "ignore_urls", "include_children", "exclude_children",
-              "snapshot_urls", "diff_fields", "keywords")
+              "snapshot_urls", "diff_fields", "keywords", "strip_patterns")
 
 
 def cmd_run(args) -> None:
