@@ -385,7 +385,7 @@ watchers:
     enabled: true
     mode: links
     selector: "ul.flex.flex-col"
-    notify_title_changes: true
+    notify_title_changes: false
 
   - name: Belgium - RTBF Concours Eurovision
     label: 🇧🇪 rtbf.be - Eurovision News
