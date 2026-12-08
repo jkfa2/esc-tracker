@@ -1,96 +1,985 @@
 {
 "v": 1,
 "watchers": {
-"Romania sitemap": {
-"label": "Romania sitemap",
+"Albania - FiK Sitemap": {
+"label": "🇦🇱 festivali.rtsh.al - Sitemap",
+"url": "https://festivali.rtsh.al/sitemap_index.xml",
+"type": "sitemap",
+"mode": "",
+"enabled": false
+},
+"Cyprus - RIK Corporate Sitemap": {
+"label": "🇨🇾 corporate.rik.cy - Sitemap",
+"url": "https://corporate.rik.cy/sitemap.xml",
+"type": "sitemap",
+"mode": "",
+"enabled": true
+},
+"Eurovision - Sitemap": {
+"label": "🌐 eurovision.com - Sitemap",
+"url": "https://www.eurovision.com/sitemap.xml",
+"type": "sitemap",
+"mode": "",
+"enabled": false
+},
+"Greece - Sitemap": {
+"label": "🇬🇷 eurovision.ert.gr - Sitemap",
+"url": "https://eurovision.ert.gr/sitemap_index.xml",
+"type": "sitemap",
+"mode": "",
+"enabled": false
+},
+"Malta - Sitemap": {
+"label": "🇲🇹 maltaeurovision.mt - Sitemap",
+"url": "https://maltaeurovision.mt/sitemap_index.xml",
+"type": "sitemap",
+"mode": "",
+"enabled": false
+},
+"Moldova - Sitemap": {
+"label": "🇲🇩 eurovision.md - Sitemap",
+"url": "https://eurovision.md/sitemap",
+"type": "sitemap",
+"mode": "",
+"enabled": true
+},
+"Romania - Sitemap": {
+"label": "🇷🇴 eurovisionromania.ro - Sitemap",
 "url": "https://eurovisionromania.ro/sitemap.xml",
 "type": "sitemap",
 "mode": "",
 "enabled": true
 },
-"Malta sitemap": {
-"label": "Malta sitemap",
-"url": "https://maltaeurovision.mt/sitemap_index.xml",
-"type": "sitemap",
-"mode": "",
-"enabled": true
-},
-"Ukraine sitemap": {
-"label": "Ukraine sitemap",
+"Ukraine - Sitemap": {
+"label": "🇺🇦 eurovision.ua - Sitemap",
 "url": "https://eurovision.ua/sitemap_index.xml",
 "type": "sitemap",
 "mode": "",
 "enabled": false
 },
-"Albania media": {
-"label": "Albania media",
+"Albania FiK website - WP Media": {
+"label": "🇦🇱 festivali.rtsh.al - Media",
 "url": "https://festivali.rtsh.al/wp-json/wp/v2/media",
 "type": "wordpress",
 "mode": "",
 "enabled": true
 },
-"Albania artists": {
-"label": "Albania artists",
+"Albania FiK website - WP Artists": {
+"label": "🇦🇱 festivali.rtsh.al - Artists",
 "url": "https://festivali.rtsh.al/wp-json/wp/v2/artistet/",
 "type": "wordpress",
 "mode": "",
 "enabled": true
 },
-"Malta media": {
-"label": "Malta media",
+"Albania FiK website - WP Pages": {
+"label": "🇦🇱 festivali.rtsh.al - Pages",
+"url": "https://festivali.rtsh.al/wp-json/wp/v2/pages",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"Albania FiK website - WP Posts": {
+"label": "🇦🇱 festivali.rtsh.al - Posts",
+"url": "https://festivali.rtsh.al/wp-json/wp/v2/posts",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"Greece - WP Media": {
+"label": "🇬🇷 eurovision.ert.gr - Media",
+"url": "https://eurovision.ert.gr/wp-json/wp/v2/media",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"Greece - WP Posts": {
+"label": "🇬🇷 eurovision.ert.gr - Posts",
+"url": "https://eurovision.ert.gr/wp-json/wp/v2/posts",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"Greece - WP Pages": {
+"label": "🇬🇷 eurovision.ert.gr - Pages",
+"url": "https://eurovision.ert.gr/wp-json/wp/v2/pages",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"Malta - WP Media": {
+"label": "🇲🇹 maltaeurovision.mt - Media",
 "url": "https://maltaeurovision.mt/wp-json/wp/v2/media",
 "type": "wordpress",
 "mode": "",
 "enabled": true
 },
-"San Marino casting": {
-"label": "San Marino casting",
-"url": "https://dreamingsanmarinosongcontest.com/casting/",
-"type": "page",
-"mode": "text",
+"Malta - WP Posts": {
+"label": "🇲🇹 maltaeurovision.mt - Posts",
+"url": "https://maltaeurovision.mt/wp-json/wp/v2/posts",
+"type": "wordpress",
+"mode": "",
 "enabled": true
 },
-"RTL Eurovision homepage": {
-"label": "RTL Eurovision homepage",
-"url": "https://eurovision.rtl.lu/",
+"Malta - WP Pages": {
+"label": "🇲🇹 maltaeurovision.mt - Pages",
+"url": "https://maltaeurovision.mt/wp-json/wp/v2/pages",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"Romania - WP Media": {
+"label": "🇷🇴 eurovisionromania.ro - Media",
+"url": "https://eurovisionromania.ro/wp-json/wp/v2/media",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"Romania - WP Posts": {
+"label": "🇷🇴 eurovisionromania.ro - Posts",
+"url": "https://eurovisionromania.ro/wp-json/wp/v2/posts",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"Romania - WP Pages": {
+"label": "🇷🇴 eurovisionromania.ro - Pages",
+"url": "https://eurovisionromania.ro/wp-json/wp/v2/pages",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"San Marino - WP Media": {
+"label": "🇸🇲 dreamingsanmarinosongcontest.com - Media",
+"url": "https://dreamingsanmarinosongcontest.com/wp-json/wp/v2/media",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"San Marino - WP Posts": {
+"label": "🇸🇲 dreamingsanmarinosongcontest.com - Posts",
+"url": "https://dreamingsanmarinosongcontest.com/wp-json/wp/v2/posts",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"San Marino - WP Pages": {
+"label": "🇸🇲 dreamingsanmarinosongcontest.com - Pages",
+"url": "https://dreamingsanmarinosongcontest.com/wp-json/wp/v2/pages",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"San Marino - SMSC WP Media": {
+"label": "🇸🇲 sanmarinosongcontest.com - Media",
+"url": "https://sanmarinosongcontest.com/wp-json/wp/v2/media",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"San Marino - SMSC WP Posts": {
+"label": "🇸🇲 sanmarinosongcontest.com - Posts",
+"url": "https://sanmarinosongcontest.com/wp-json/wp/v2/posts",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"San Marino - SMSC WP Pages": {
+"label": "🇸🇲 sanmarinosongcontest.com - Pages",
+"url": "https://sanmarinosongcontest.com/wp-json/wp/v2/pages",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"Andorra - Eurovisió Search": {
+"label": "🇦🇩 rtva.ad - Eurovisió Search",
+"url": "https://www.rtva.ad/search?q=eurovisi&type=",
 "type": "page",
 "mode": "links",
 "enabled": true
 },
-"RTL search Eurovision": {
-"label": "RTL search Eurovision",
+"Armenia - Eurovision News": {
+"label": "🇦🇲 eurovision.am - News page",
+"url": "https://eurovision.am/hy/news/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Armenia - Terms and Conditions (EN)": {
+"label": "🇦🇲 eurovision.am - Terms and Conditions EN (PDF)",
+"url": "https://eurovision.am/media/landing/TermsAndConditions_en.pdf",
+"type": "pdf",
+"mode": "",
+"enabled": true
+},
+"Armenia - Terms and Conditions (HY)": {
+"label": "🇦🇲 eurovision.am - Terms and Conditions HY (PDF)",
+"url": "https://eurovision.am/media/landing/TermsAndConditions_hy.pdf",
+"type": "pdf",
+"mode": "",
+"enabled": true
+},
+"Armenia - Terms and Conditions (Standard)": {
+"label": "🇦🇲 eurovision.am - Terms and Conditions (PDF)",
+"url": "https://eurovision.am/media/landing/TermsAndConditions.pdf",
+"type": "pdf",
+"mode": "",
+"enabled": true
+},
+"Armenia - Application Page (HY)": {
+"label": "🇦🇲 eurovision.am - Application Page (HY)",
+"url": "https://eurovision.am/hy/app",
+"type": "page",
+"mode": "text",
+"enabled": true
+},
+"Armenia - Application Page (EN)": {
+"label": "🇦🇲 eurovision.am - Application Page (EN)",
+"url": "https://eurovision.am/en/app",
+"type": "page",
+"mode": "text",
+"enabled": true
+},
+"Australia - Eurovision News": {
+"label": "🇦🇺 sbs.com.au - What's On - Eurovision",
+"url": "https://www.sbs.com.au/whats-on/collection/eurovision",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Australia - TV Tonight - Eurovision": {
+"label": "🇦🇺 tvtonight.com.au - Eurovision",
+"url": "https://tvtonight.com.au/category/eurovision",
+"type": "page",
+"mode": "links",
+"enabled": false
+},
+"Austria - Song Contest page": {
+"label": "🇦🇹 songcontest.orf.at - Storys",
+"url": "https://songcontest.orf.at/storys",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Azerbaijan - Eurovision page": {
+"label": "🇦🇿 itv.az - Eurovision",
+"url": "https://itv.az/eurovision",
+"type": "page",
+"mode": "text",
+"enabled": false
+},
+"Belgium - VRT NWS": {
+"label": "🇧🇪 vrt.be - Eurovision News",
+"url": "https://www.vrt.be/vrtnws/nl/dossiers/2017/09/eurovisiesongfestival/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Belgium - RTBF Concours Eurovision": {
+"label": "🇧🇪 rtbf.be - Eurovision News",
+"url": "https://www.rtbf.be/emission/concours-eurovision",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Bulgaria - BNT Eurovision News": {
+"label": "🇧🇬 bnt.bg - Евровизия News",
+"url": "https://bntnews.bg/search?q=%D0%95%D0%B2%D1%80%D0%BE%D0%B2%D0%B8%D0%B7%D0%B8%D1%8F",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Bulgaria - BNT Eurovision Regulations": {
+"label": "🇧🇬 bnt.bg - Евровизия Regulations",
+"url": "https://bnt.bg/pravilnici-i-zakoni-138pages.html",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Canada - CBC Eurovision page": {
+"label": "🇨🇦 cbc.ca - Eurovision page",
+"url": "https://www.cbc.ca/music/eurovision",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Croatia - Dora": {
+"label": "🇭🇷 hrt.hr - Dora",
+"url": "https://www.hrt.hr/dora",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Croatia - Eurosong": {
+"label": "🇭🇷 hrt.hr - Eurosong",
+"url": "https://www.hrt.hr/eurosong",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Croatia - Regulations": {
+"label": "🇭🇷 hrt.hr - Regulations",
+"url": "https://o-nama.hrt.hr/hrt/dokumenti-zakoni-pravila-pravni-akti-7761",
+"type": "page",
+"mode": "links",
+"enabled": false
+},
+"Cyprus - RIK Press Releases": {
+"label": "🇨🇾 corporate.rik.cy - Press Release",
+"url": "https://corporate.rik.cy/%CE%B4%CE%B5%CE%BB%CF%84%CE%AF%CE%B1-%CF%84%CF%8D%CF%80%CE%BF%CF%85/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Czechia - Eurovision page": {
+"label": "🇨🇿 ceskatelevize.cz - Eurovision page",
+"url": "http://www.ceskatelevize.cz/eurovize",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Denmark - DMGP Submissions Form": {
+"label": "🇩🇰 dr.dk - DMGP Submissions Form",
+"url": "https://www.dr.dk/event/melodigrandprix/tilmelding",
+"type": "page",
+"mode": "text",
+"enabled": false
+},
+"Denmark - DMGP Page": {
+"label": "🇩🇰 dr.dk - DMGP Page",
+"url": "https://www.dr.dk/event/melodigrandprix",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Denmark - DR Presse": {
+"label": "🇩🇰 dr.dk - Presse",
+"url": "https://www.dr.dk/presse",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Denmark - Ekstrabladet": {
+"label": "🇩🇰 ekstrabladet.dk - Event & Kultur",
+"url": "https://ekstrabladet.dk/underholdning/kultur/",
+"type": "page",
+"mode": "links",
+"enabled": false
+},
+"EBU - Reference Group": {
+"label": "🌐 ebu.ch - Reference Group",
+"url": "https://www.ebu.ch/groups/eurovision-song-contest-reference",
+"type": "page",
+"mode": "text",
+"enabled": false
+},
+"Estonia - Eesti Laul page": {
+"label": "🇪🇪 eeter.err.ee - Eesti Laul",
+"url": "https://eeter.err.ee/k/eesti-laul",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Estonia - Eurovision page": {
+"label": "🇪🇪 eeter.err.ee - Eurovision",
+"url": "https://eeter.err.ee/k/eurovisioon",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Estonia - Eesti Laul submissions page": {
+"label": "🇪🇪 eeter.err.ee - Eesti Laul submissions",
+"url": "https://eeter.err.ee/eestiLaul",
+"type": "page",
+"mode": "text",
+"enabled": false
+},
+"Eurovision - Latest News": {
+"label": "🌐 eurovision.com - Latest News",
+"url": "https://www.eurovision.com/stories/",
+"type": "page",
+"mode": "links",
+"enabled": false
+},
+"Eurovision - Press Releases": {
+"label": "🌐 eurovision.com - Press Releases",
+"url": "https://www.eurovision.com/newsroom/release/",
+"type": "page",
+"mode": "links",
+"enabled": false
+},
+"France - Eurovision page": {
+"label": "🇫🇷 france.tv - Eurovision page",
+"url": "https://www.france.tv/france-2/eurovision/",
+"type": "page",
+"mode": "text",
+"enabled": true
+},
+"France - Participate in a Show": {
+"label": "🇫🇷 francetelevisions.fr - Participer à une émission",
+"url": "https://www.francetelevisions.fr/et-vous/participer-a-une-emission",
+"type": "page",
+"mode": "text",
+"enabled": true
+},
+"Georgia - Eurovision page": {
+"label": "🇬🇪 1tv.ge - Evrovizia Georgia",
+"url": "https://1tv.ge/evrovizia-georgia/",
+"type": "page",
+"mode": "links",
+"enabled": false
+},
+"Georgia - Eurovision search": {
+"label": "🇬🇪 1tv.ge - ევროვიზია search",
+"url": "https://1tv.ge/?s=%E1%83%94%E1%83%95%E1%83%A0%E1%83%9D%E1%83%95%E1%83%98%E1%83%96%E1%83%98%E1%83%90",
+"type": "page",
+"mode": "links",
+"enabled": false
+},
+"Germany - Eurovision page": {
+"label": "🇩🇪 eurovision.de - News",
+"url": "https://www.eurovision.de/news/nachrichten-zum-esc,news-1130.html",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Greece - ERT Press Eurovision": {
+"label": "🇬🇷 press.ert.gr - Eurovision",
+"url": "https://press.ert.gr/eurovision/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Hungary - Telex Eurovision": {
+"label": "🇭🇺 telex.hu - Eurovision",
+"url": "https://telex.hu/cimke/eurovizio",
+"type": "page",
+"mode": "links",
+"enabled": false
+},
+"Hungary - MTVA Announcements": {
+"label": "🇭🇺 mtva.hu - Press Release",
+"url": "https://mtva.hu/sajtokapcsolat/kozlemenyeink/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Iceland - Söngvakeppnin page": {
+"label": "🇮🇸 ruv.is - Söngvakeppnin",
+"url": "https://www.ruv.is/songvakeppnin",
+"type": "page",
+"mode": "links",
+"enabled": false
+},
+"Ireland - Eurovision news": {
+"label": "🇮🇪 rte.ie - Eurovision news",
+"url": "https://www.rte.ie/entertainment/eurovision-song-contest/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Israel - Kan Eurovision news": {
+"label": "🇮🇱 kan.org.il - Eurovision news",
+"url": "https://www.kan.org.il/tags/generaltags/%D7%90%D7%99%D7%A8%D7%95%D7%95%D7%99%D7%96%D7%99%D7%95%D7%9F/",
+"type": "page",
+"mode": "links",
+"enabled": false
+},
+"Italy - Sanremo page": {
+"label": "🇮🇹 rai.it - Sanremo",
+"url": "https://www.rai.it/programmi/sanremo/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Lithuania - Eurovizija page": {
+"label": "🇱🇹 lrt.lt - Eurovizija page",
+"url": "https://www.lrt.lt/projektai/eurovizija",
+"type": "page",
+"mode": "text",
+"enabled": true
+},
+"Luxembourg - Homepage (EN)": {
+"label": "🇱🇺 eurovision.rtl.lu - News (EN)",
+"url": "https://eurovision.rtl.lu/news",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Luxembourg - Homepage (FR)": {
+"label": "🇱🇺 eurovision.rtl.lu - News (FR)",
+"url": "https://eurovision.rtl.lu/news/fr",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Luxembourg - Homepage (LU)": {
+"label": "🇱🇺 eurovision.rtl.lu - News (LU)",
+"url": "https://eurovision.rtl.lu/news/lu",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Luxembourg - LU Search": {
+"label": "🇱🇺 rtl.lu - Eurovision search (LU)",
 "url": "https://www.rtl.lu/search?q=Eurovision",
 "type": "page",
 "mode": "links",
 "enabled": true
 },
-"RUV Eurovision": {
-"label": "RUV Eurovision",
-"url": "https://www.ruv.is/rss/tag/eurovision",
+"Luxembourg - EN Search": {
+"label": "🇱🇺 today.rtl.lu - Eurovision search (EN)",
+"url": "https://today.rtl.lu/search?q=Eurovision",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Luxembourg - FR Search": {
+"label": "🇱🇺 infos.rtl.lu - Eurovision search (FR)",
+"url": "https://infos.rtl.lu/search?q=Eurovision",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Malta - Eurovision website": {
+"label": "🇲🇹 maltaeurovision.mt - News section",
+"url": "https://maltaeurovision.mt/news/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Moldova - Concurentii 2027": {
+"label": "🇲🇩 eurovision.md - Concurentii 2027",
+"url": "https://eurovision.md/concurenti/2027",
+"type": "page",
+"mode": "text",
+"enabled": true
+},
+"Moldova - Comunicate TRM": {
+"label": "🇲🇩 trm.md - Comunicate TRM",
+"url": "https://trm.md/ro/comunicate-trm",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Moldova - Eurovision": {
+"label": "🇲🇩 moldova1.md - Eurovision",
+"url": "https://moldova1.md/c/ro/9",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Monaco - L'Observateur de Monaco News": {
+"label": "🇲🇨 lobservateurdemonaco.com - Eurovision news",
+"url": "https://lobservateurdemonaco.com/?s=eurovision",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Montenegro - Regulativa": {
+"label": "🇲🇪 rtcg.me - Regulations",
+"url": "https://rtcg.me/rtcg/dokumenti/regulativa.html",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Montenegro - Konkursi": {
+"label": "🇲🇪 rtcg.me - Competitions",
+"url": "https://rtcg.me/rtcg/konkursiioglasi.html",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Montenegro - Bilten RTCG": {
+"label": "🇲🇪 rtcg.me - Regulations",
+"url": "https://rtcg.me/rtcg/_rtcg/savjet/biltenrtcg.html",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Netherlands - NPO Persberichten": {
+"label": "🇳🇱 npo.nl - Press Release",
+"url": "https://npo.nl/pers/persberichten-en-publicaties",
+"type": "page",
+"mode": "links",
+"enabled": false
+},
+"Netherlands - Songfestival AVROTROS": {
+"label": "🇳🇱 songfestival.nl - News",
+"url": "https://songfestival.nl/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Netherlands - AVROTROS Persberichten": {
+"label": "🇳🇱 pers.avrotros.nl - Press Release",
+"url": "https://pers.avrotros.nl/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Norway - MGP Page": {
+"label": "🇳🇴 nrk.no - MGP Page",
+"url": "https://www.nrk.no/mgp/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Norway - MGP Search": {
+"label": "🇳🇴 nrk.no - MGP Search",
+"url": "https://www.nrk.no/sok/?q=melodi%20grand%20prix&scope=nrkno",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Norway - NRK Presse": {
+"label": "🇳🇴 nrk.no - NRK Presse",
+"url": "https://info.nrk.no/presse",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Poland - Eurowizja regulations": {
+"label": "🇵🇱 eurowizja.tvp.pl - Regulaminy",
+"url": "https://eurowizja.tvp.pl/45308010/aktualnosci",
+"type": "page",
+"mode": "matches",
+"enabled": true
+},
+"Poland - Eurowizja News": {
+"label": "🇵🇱 eurowizja.tvp.pl - Aktualności",
+"url": "https://eurowizja.tvp.pl/45308010/aktualnosci",
+"type": "page",
+"mode": "matches",
+"enabled": true
+},
+"Romania - TVR Comunicate": {
+"label": "🇷🇴 tvr.ro - TVR Comunicate",
+"url": "http://www.tvr.ro/comunicate.html",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"San Marino - Dreaming San Marino Song Contest Casting Page": {
+"label": "🇸🇲 dreamingsanmarinosongcontest.com - Casting",
+"url": "https://dreamingsanmarinosongcontest.com/casting/",
+"type": "page",
+"mode": "text",
+"enabled": true
+},
+"San Marino - Dreaming San Marino Song Contest Regulations": {
+"label": "🇸🇲 dreamingsanmarinosongcontest.com - Regulations (EN)",
+"url": "https://dreamingsanmarinosongcontest.com/regolamento-eng/",
+"type": "page",
+"mode": "text",
+"enabled": true
+},
+"San Marino - Segreteria SM": {
+"label": "🇸🇲 segreteria.sm - Delibere Segreteria",
+"url": "https://www.interni.segreteria.sm/on-line/home/delibere-congresso-di-stato.html?modalita=inline&P0_path=%2Fhome%2Ftomcat%2Findicizzazione%2Findexdelibere&P0_paginazione=25&P0_pagina=1&P0_oggetto=eurovision&P0_numero=&P0_data_gg=&P0_data_mm=&P0_data_aa=&annoiniziale=&annofinale=&P0_stato_delibera=&categoria=&P0_document=&P0_categories=&P0_data_ordered=&P0_orderBy=data_ordered%2Cnumero&P0_order=desc%2Casc&P0_operatorMustBe=only&indicericerca=-1&x=0&y=0",
+"type": "page",
+"mode": "text",
+"enabled": false
+},
+"Serbia - RTS PZE Tag": {
+"label": "🇷🇸 rts.rs - PzE Tag",
+"url": "https://www.rts.rs/lat/pretraga/tagStories.html?tagId=103977&tag=pesma-za-evroviziju",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Serbia - RTS Pesma Evrovizije page": {
+"label": "🇷🇸 rts.rs - Pesma Evrovizije page",
+"url": "https://www.rts.rs/lat/rts/pesma-evrovizije.html",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Serbia - RTS Konkursi": {
+"label": "🇷🇸 rts.rs - Konkursi 2026",
+"url": "https://www.rts.rs/lat/rts/javni-servis/konkursi/5895382/konkursi-2026.html",
+"type": "page",
+"mode": "matches",
+"enabled": true
+},
+"Slovenia - EMA": {
+"label": "🇸🇮 rtvslo.si - EMA",
+"url": "https://www.rtvslo.si/zabava-in-slog/glasba/ema",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Slovenia - RTVSLO Press Releases": {
+"label": "🇸🇮 rtvslo.si - Press Releases",
+"url": "https://www.rtvslo.si/rtv/za-medije/sporocila-za-javnost/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Spain - RTVE Comunicación": {
+"label": "🇪🇸 rtve.es - RTVE Comunicación",
+"url": "https://www.rtve.es/comunicacion/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Switzerland - SRF Eurovision page": {
+"label": "🇨🇭 srf.ch - Eurovision page",
+"url": "https://www.srf.ch/sendungen/eurovision-song-contest",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Switzerland - RSI Eurovision page": {
+"label": "🇨🇭 rsi.ch - Eurovision page",
+"url": "https://www.rsi.ch/cultura/musica/eurovision/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Ukraine - Corp Suspilne News": {
+"label": "🇺🇦 corp.suspilne.media - News",
+"url": "https://corp.suspilne.media/novyny/",
+"type": "page",
+"mode": "links",
+"enabled": false
+},
+"United Kingdom - Eurovision page": {
+"label": "🇬🇧 bbc.co.uk - Eurovision page",
+"url": "https://www.bbc.co.uk/programmes/b0070hvg",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"United Kingdom - Media Center": {
+"label": "🇬🇧 bbc.co.uk - Media Center",
+"url": "https://www.bbc.co.uk/mediacentre/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Albania - Fest Search RSS": {
+"label": "🇦🇱 rtsh.al - Fest Search RSS",
+"url": "https://rtsh.al/?s=fest&feed=rss2",
 "type": "rss",
 "mode": "",
 "enabled": true
 },
-"Expressen Melodifestivalen": {
-"label": "Expressen Melodifestivalen",
-"url": "https://feeds.expressen.se/noje/melodifestivalen",
+"Armenia - Hraparak RSS": {
+"label": "🇦🇲 hraparak.am - RSS",
+"url": "https://hraparak.am/rss-feeds",
 "type": "rss",
 "mode": "",
 "enabled": true
 },
-"EBU news": {
-"label": "EBU news",
+"Australia - TV Tonight RSS": {
+"label": "🇦🇺 tvtonight.com.au - Eurovision RSS",
+"url": "https://tvtonight.com.au/category/eurovision/feed",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Austria - Kleine Zeitung RSS": {
+"label": "🇦🇹 kleinezeitung.at - Kultur RSS",
+"url": "https://www.kleinezeitung.at/rss/rubriken/kultur",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Austria - ORF RSS": {
+"label": "🇦🇹 orf.at - News RSS",
+"url": "https://rss.orf.at/news.xml",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Austria - ORF Ö3 RSS": {
+"label": "🇦🇹 orf.at - Ö3 RSS",
+"url": "https://rss.orf.at/oe3.xml",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Belgium - HLN RSS": {
+"label": "🇧🇪 hln.be - RSS",
+"url": "https://www.hln.be/home/rss.xml",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Belgium - VRT Communicatie RSS": {
+"label": "🇧🇪 communicatie.vrt.be - Press Release",
+"url": "https://communicatie.vrt.be/feed",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Denmark - DR News RSS": {
+"label": "🇩🇰 dr.dk - News RSS",
+"url": "https://www.dr.dk/nyheder/service/feeds/senestenyt",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"EBU - Latest News RSS": {
+"label": "🌐 ebu.ch - Latest News RSS",
 "url": "https://www.ebu.ch/rss-search/header/news/news-1/latest_EBU_news.rss",
 "type": "rss",
 "mode": "",
 "enabled": true
 },
-"Lithuania LRT": {
-"label": "🇱🇹 Lithuania · LRT",
+"Finland - Yle UMK RSS": {
+"label": "🇫🇮 yle.fi - UMK RSS",
+"url": "https://yle.fi/rss/t/18-200201/fi",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"France - Le Parisien Eurovision RSS": {
+"label": "🇫🇷 leparisien.fr - Eurovision RSS",
+"url": "https://feeds.leparisien.fr/leparisien/rss/culture-loisirs/musique/eurovision",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Hungary - Telex RSS": {
+"label": "🇭🇺 telex.hu - Eurovision RSS",
+"url": "https://telex.hu/rss",
+"type": "rss",
+"mode": "",
+"enabled": false
+},
+"Iceland - Eurovision RSS": {
+"label": "🇮🇸 ruv.is - Eurovision Tag RSS",
+"url": "https://www.ruv.is/rss/tag/eurovision",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Iceland - Söngvakeppnin RSS": {
+"label": "🇮🇸 ruv.is - Söngvakeppnin Tag RSS",
+"url": "https://www.ruv.is/rss/tag/songvakeppnin",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Ireland - RTÉ Press Release RSS": {
+"label": "🇮🇪 about.rte.ie - Press Release",
+"url": "https://about.rte.ie/feed/",
+"type": "rss",
+"mode": "",
+"enabled": false
+},
+"Italy - Rai Ufficio Stampa RSS": {
+"label": "🇮🇹 rai.it - Ufficio Stampa RSS",
+"url": "https://www.rai.it/ufficiostampa/articoli/Rss/ContentSet-72310039-52ec-4571-bc36-2d4c73fd7d1a.xml",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Latvia - Culture RSS": {
+"label": "🇱🇻 lsm.lv - Kultura RSS",
+"url": "https://www.lsm.lv/rss/?lang=lv&catid=67",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Lithuania - Eurovision RSS": {
+"label": "🇱🇹 lrt.lt - Eurovision RSS",
 "url": "https://www.lrt.lt/?rss",
 "type": "rss",
 "mode": "",
 "enabled": true
+},
+"Malta - TVMNews Eurovision RSS": {
+"label": "🇲🇹 tvmnews.mt - Eurovision RSS",
+"url": "https://tvmnews.mt/ahbarijiet_category/eurovision/feed/",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Montenegro - Eurosong RSS": {
+"label": "🇲🇪 rtcg.me - Eurosong RSS",
+"url": "https://rtcg.me/magazin/eurosong/rss.html",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Portugal - FdC Feed": {
+"label": "🇵🇹 media.rtp.pt - FdC Feed",
+"url": "https://media.rtp.pt/festivaldacancao/artigos/feed/",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"San Marino - SMRTV Feed": {
+"label": "🇸🇲 sanmarinortv.sm - RSS",
+"url": "https://www.sanmarinortv.sm/rss.xml",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Sweden - Expressen Melodifestivalen RSS": {
+"label": "🇸🇪 expressen.se - Melodifestivalen RSS",
+"url": "https://feeds.expressen.se/noje/melodifestivalen",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Sweden - Aftonbladet Melodifestivalen RSS": {
+"label": "🇸🇪 aftonbladet.se - Melodifestivalen RSS",
+"url": "https://rss.aftonbladet.se/rss2/small/pages/sections/nojesbladet/melodifestivalen",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Sweden - SVT Kultur RSS": {
+"label": "🇸🇪 svt.se - Kultur RSS",
+"url": "https://www.svt.se/kultur/rss.xml",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Switzerland - SRF Kultur RSS": {
+"label": "🇨🇭 srf.ch - Kultur RSS",
+"url": "https://www.srf.ch/kultur/bnf/rss/8738",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Switzerland - RTS Eurovision RSS": {
+"label": "🇨🇭 rts.ch - Eurovision RSS",
+"url": "https://www.rts.ch/dossiers/eurosong/?format=rss/news",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Switzerland - RTS Culture RSS": {
+"label": "🇨🇭 rts.ch - Culture RSS",
+"url": "https://www.rts.ch/info/culture/?format=rss/news",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Switzerland - RSI Musica RSS": {
+"label": "🇨🇭 rsi.ch - Musica RSS",
+"url": "https://www.rsi.ch/cultura/musica/?f=rss",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Switzerland - Blick RSS": {
+"label": "🇨🇭 blick.ch - Eurovision RSS",
+"url": "https://www.blick.ch/people-tv/tv/rss.xml",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Ukraine - Corp Suspilne Feed": {
+"label": "🇺🇦 corp.suspilne.media - RSS",
+"url": "https://corp.suspilne.media/feed/",
+"type": "rss",
+"mode": "",
+"enabled": false
 }
 }
 }
