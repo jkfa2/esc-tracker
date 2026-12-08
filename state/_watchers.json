@@ -1,0 +1,96 @@
+{
+"v": 1,
+"watchers": {
+"Romania sitemap": {
+"label": "Romania sitemap",
+"url": "https://eurovisionromania.ro/sitemap.xml",
+"type": "sitemap",
+"mode": "",
+"enabled": true
+},
+"Malta sitemap": {
+"label": "Malta sitemap",
+"url": "https://maltaeurovision.mt/sitemap_index.xml",
+"type": "sitemap",
+"mode": "",
+"enabled": true
+},
+"Ukraine sitemap": {
+"label": "Ukraine sitemap",
+"url": "https://eurovision.ua/sitemap_index.xml",
+"type": "sitemap",
+"mode": "",
+"enabled": false
+},
+"Albania media": {
+"label": "Albania media",
+"url": "https://festivali.rtsh.al/wp-json/wp/v2/media",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"Albania artists": {
+"label": "Albania artists",
+"url": "https://festivali.rtsh.al/wp-json/wp/v2/artistet/",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"Malta media": {
+"label": "Malta media",
+"url": "https://maltaeurovision.mt/wp-json/wp/v2/media",
+"type": "wordpress",
+"mode": "",
+"enabled": true
+},
+"San Marino casting": {
+"label": "San Marino casting",
+"url": "https://dreamingsanmarinosongcontest.com/casting/",
+"type": "page",
+"mode": "text",
+"enabled": true
+},
+"RTL Eurovision homepage": {
+"label": "RTL Eurovision homepage",
+"url": "https://eurovision.rtl.lu/",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"RTL search Eurovision": {
+"label": "RTL search Eurovision",
+"url": "https://www.rtl.lu/search?q=Eurovision",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"RUV Eurovision": {
+"label": "RUV Eurovision",
+"url": "https://www.ruv.is/rss/tag/eurovision",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Expressen Melodifestivalen": {
+"label": "Expressen Melodifestivalen",
+"url": "https://feeds.expressen.se/noje/melodifestivalen",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"EBU news": {
+"label": "EBU news",
+"url": "https://www.ebu.ch/rss-search/header/news/news-1/latest_EBU_news.rss",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Lithuania LRT": {
+"label": "🇱🇹 Lithuania · LRT",
+"url": "https://www.lrt.lt/?rss",
+"type": "rss",
+"mode": "",
+"enabled": true
+}
+}
+}
