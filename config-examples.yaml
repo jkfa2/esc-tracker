@@ -1,7 +1,36 @@
 # Ready-to-paste examples. This file is NOT read by the monitor: copy the blocks you want into the
 # `watchers:` list in config.yaml (keep the indentation: each block starts with "  - name:").
 
+# Settings for the whole monitor go under `defaults:` at the top of config.yaml (not in the watchers list):
+#
+#   defaults:
+#     bot_name: Tall Top Tipster                          # name of the Discord bot
+#     bot_avatar: https://i.ibb.co/YTXt6c1x/mg.png        # direct link to the picture
+#     announce_changes: true                              # one-off message when a watcher is added/paused/removed (false = off)
+#     thumbnails: true                                    # pictures for every RSS / WordPress / sitemap watcher (false per watcher = off)
+#     dedupe: true                                        # one shared group for all watchers (or use a name per watcher, see below)
+
 watchers:
+
+  # ── Same site through an RSS feed AND a page: the article is announced once ──
+  #    Watchers with the same `dedupe:` name share what they have announced. Whichever sees it first sends it.
+  - name: Belgium RSS
+    type: rss
+    url: https://example.be/rss
+    dedupe: belgium
+    thumbnails: true        # picture of each article (from the feed, or the article's og:image)
+  - name: Belgium news page
+    type: page
+    mode: links
+    url: https://example.be/nieuws
+    dedupe: belgium
+
+  # ── Sitemap that shows a picture, title and description for each new page ────
+  - name: Example sitemap with pictures
+    type: sitemap
+    url: https://example.com/sitemap.xml
+    thumbnails: true        # new pages with a picture get their own message
+    # thumbnails_max: 5     # most pages opened per run
 
   # ── RSS with keywords ────────────────────────────────────────────────────────
   # A feed with all kinds of news, but you only want Eurovision items.

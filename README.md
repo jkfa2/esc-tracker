@@ -51,6 +51,13 @@ Edit `config.yaml` on GitHub (the mobile app works too), change `enabled: true` 
 
 A paused watcher keeps its state, so when you resume, you hear about everything that changed in between. Delete its file in `state/` to skip that.
 
+**The channel is told.** When you add, pause, switch back on or remove a watcher in `config.yaml`, the monitor posts one short
+message in Discord (under "Monitor status"), for example `🆕 Now tracking: 🇧🇪 vrt.be`, `⏸️ Tracking paused: …` or
+`🗑️ Tracking stopped: …`. Paused and removed sources say that it was a deliberate change in `config.yaml`, not an error.
+Several changes at once are grouped in one message. A watcher that only gets a new `name` (same address) is not announced.
+The first run after installing this only records the current list, without messages. To switch the messages off, put
+`announce_changes: false` under `defaults:`. The list is kept in `state/_watchers.json`.
+
 ---
 
 ## Page watchers: `mode: text` or `mode: links`?
@@ -222,10 +229,24 @@ Other commands: `python monitor.py list`, `python monitor.py run --dry-run` (pri
 
 ---
 
-## Thumbnails for WordPress (`thumbnails: true`)
+## Pictures in messages (`thumbnails: true`)
 
-Add `thumbnails: true` to a `type: wordpress` watcher and the message gets a small picture at the top right
-(click it in Discord to enlarge):
+Add `thumbnails: true` to a watcher and the message gets a small picture at the top right (click it in Discord to
+enlarge). It works for WordPress, RSS and sitemap watchers, and it is always the picture that belongs to the article, never
+a generic image. If no picture can be found, the message is sent without one. `thumbnails_max: 5` is the most article pages
+a watcher opens per run to look for pictures. You can switch it on for everything with `thumbnails: true` under
+`defaults:`, and off for one watcher with `thumbnails: false`.
+
+**RSS:** each item gets its own picture, taken from the feed (the media tags and image attachments that many feeds carry, or
+the first real picture in the item's text). If the feed has none for that item, the monitor opens the article and uses
+its `og:image`, the picture the site itself shows when the article is shared. Not every site has one.
+
+**Sitemap:** a sitemap only lists addresses, so for each new page (the first `thumbnails_max` per run) the monitor opens
+the page and reads its title, picture and description. A page with a picture gets its own message with that title,
+picture and description (and the translation, if `translate` is on). Pages without a picture, and all the rest, stay in
+the usual list message.
+
+**WordPress:**
 
 - **Media watcher** (`/wp-json/wp/v2/media`): the first new picture (jpg, png, gif or webp). The "medium" size is used
   when WordPress made one, so Discord doesn't have to load a huge original. PDFs, video and SVG get no picture.
@@ -248,12 +269,54 @@ Add `translate: en` under `defaults:` in `config.yaml` and every new headline ge
 
 For RSS items the translation is shown in bold at the top, followed by an empty line and the original summary.
 
-- It applies to new links (`mode: links` and `matches`), RSS items and WordPress posts. Text diffs, PDFs and sitemap URLs are not translated.
+- It applies to new links (`mode: links` and `matches`), RSS items and WordPress posts. Text diffs and PDFs are not translated, and neither are bare sitemap URLs (sitemap pages that get their own picture message are).
 - Switch it off for one watcher with `translate: false` (do this for sites that are already in English: they would only cost characters). Another language: `translate: de`.
 - It uses Google Cloud Translation (Basic). Put the API key in the repo secret `GOOGLE_TRANSLATE_API_KEY` (and add the env line to the workflow, see `.github/workflows/monitor.yml`).
 - Only headlines of items that are about to be reported are translated, and every translation is remembered in `state/_translations.json`, so the same headline is never paid for twice. A headline that is already in the target language gets no extra line.
 - Failure is harmless: no key, a quota error or an outage just means messages without the translation line. After a key/quota error, no more requests are made during that run.
 - Test the setup: `GOOGLE_TRANSLATE_API_KEY=... python monitor.py translate "Нова песен"`.
+
+---
+
+## The same article from two sources (`dedupe`)
+
+If you follow a site through both its RSS feed and a page (or WordPress, or a sitemap), a new article would normally be
+announced twice. Give those watchers the same `dedupe:` name and it is announced once, by whichever watcher sees it first.
+The other one stays silent, and still catches it if the first one misses it.
+
+```yaml
+  - name: Belgium RSS
+    type: rss
+    url: https://example.be/rss
+    dedupe: belgium
+  - name: Belgium news page
+    type: page
+    mode: links
+    url: https://example.be/nieuws
+    dedupe: belgium
+```
+
+- Articles count as the same when the address matches (`http`/`https`, `www.`, a trailing `/` and tracking parameters like
+  `utm_source` are ignored) or when the headline is the same (letters, accents and case are ignored; headlines shorter than
+  15 characters are too general to compare).
+- It only applies to new items (new feed entries, new links, new posts, new sitemap URLs), not to changed pages or text diffs.
+- Use one name per group. Different groups never affect each other. `dedupe: true` puts a watcher in the group `default`;
+  under `defaults:` it applies to every watcher.
+- It is remembered in `state/_announced.json` for 60 days. The log says how many duplicates were skipped.
+
+---
+
+## Name and picture of the bot (`bot_name`, `bot_avatar`)
+
+Under `defaults:` in `config.yaml`:
+
+```yaml
+defaults:
+  bot_name: Tall Top Tipster
+  bot_avatar: https://i.ibb.co/YTXt6c1x/mg.png     # a direct link to the image file
+```
+
+Without these lines the built-in values are used (the same name and picture), so a new `monitor.py` never resets them.
 
 ---
 

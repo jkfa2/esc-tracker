@@ -46,7 +46,18 @@ DEFAULT_UA = (
 )
 MAX_STORED_TEXT = 60_000
 COLORS = {"page": 0xF1C40F, "wordpress": 0x3498DB, "rss": 0xE67E22, "sitemap": 0x2ECC71, "pdf": 0x9B59B6,
-          "error": 0xE74C3C}
+          "error": 0xE74C3C, "status": 0x95A5A6}
+
+# Name and picture of the Discord bot. These are the defaults; `bot_name:` / `bot_avatar:` under `defaults:` in
+# config.yaml override them (so a new monitor.py can never reset them).
+BOT = {"username": "Tall Top Tipster", "avatar_url": "https://i.ibb.co/YTXt6c1x/mg.png"}
+
+
+def configure_bot(defaults: dict) -> None:
+    if defaults.get("bot_name"):
+        BOT["username"] = str(defaults["bot_name"])[:80]
+    if defaults.get("bot_avatar"):
+        BOT["avatar_url"] = str(defaults["bot_avatar"])
 
 
 def now() -> datetime:
@@ -83,6 +94,17 @@ def clean(s, limit: int = 200) -> str:
     s = htmllib.unescape(re.sub(r"<[^>]+>", "", str(s)))
     s = " ".join(s.split()).replace("[", "(").replace("]", ")")
     return s[:limit]
+
+
+def cut(s, limit: int = 350) -> str:
+    """Like clean(), but when the text has to be shortened it ends on a whole word followed by '…'."""
+    s = clean(s, 100000)
+    if len(s) <= limit:
+        return s
+    head = s[:limit]
+    if " " in head:
+        head = head.rsplit(" ", 1)[0]
+    return head.rstrip(" ,;:.-–—") + "…"
 
 
 def md_link(text: str, url: str | None) -> str:
@@ -192,6 +214,90 @@ def kw_ok(pats: list[re.Pattern] | None, *texts) -> bool:
     return any(p.search(hay) for p in pats)
 
 
+# --------------------------------------------------------------------------- dedupe + pictures
+
+_TRACKING = re.compile(r"^(utm_|fbclid$|gclid$|mc_|igshid$|ref$|ref_src$|amp$|outputType$)", re.I)
+
+
+def canon_url(url: str | None) -> str:
+    """Same article, same key: ignores http/https, 'www.', tracking parameters, #fragment and a trailing slash."""
+    if not url:
+        return ""
+    try:
+        u = urlparse(url.strip())
+    except ValueError:
+        return ""
+    host = u.netloc.lower().removeprefix("www.")
+    path = re.sub(r"/amp/?$", "", u.path).rstrip("/")
+    q = sorted((k, v) for k, v in parse_qsl(u.query, keep_blank_values=True) if not _TRACKING.match(k))
+    return f"{host}{path}" + (("?" + urlencode(q)) if q else "")
+
+
+def title_key(title: str | None) -> str:
+    """Normalised headline, so the same headline from an RSS feed and from a page matches. Short titles
+    ('News', 'Eurovision') are too general to compare, so they give no key."""
+    t = re.sub(r"[^a-z0-9]+", " ", norm(title or "")).strip()
+    return t if len(t) >= 15 else ""
+
+
+def dedupe_keys(url: str | None, title: str | None) -> list[str]:
+    keys = []
+    if canon_url(url):
+        keys.append("u:" + canon_url(url))
+    if title_key(title):
+        keys.append("t:" + title_key(title))
+    return keys
+
+
+_IMG_EXT = re.compile(r"\.(?:jpe?g|png|webp|gif)(?:$|\?)", re.I)
+_BAD_IMG = re.compile(r"pixel|spacer|blank|1x1|/emoji|gravatar|feedburner|doubleclick|\.svg(?:$|\?)|/icons?/|"
+                      r"/logo|avatar|badge|/ads?/", re.I)
+
+
+def _abs_image(src: str | None, base: str | None) -> str | None:
+    if not src:
+        return None
+    src = html_unescape(str(src)).strip()
+    if src.startswith("//"):
+        src = "https:" + src
+    u = urljoin(base or "", src)
+    return u if u.startswith(("http://", "https://")) and len(u) < 1500 else None
+
+
+def rss_image(e, base: str | None) -> str | None:
+    """Picture that belongs to a feed item: media tags and image enclosures first, then the first real <img>
+    inside the item's own text. None if the feed carries no picture for it."""
+    cands: list[str | None] = []
+    for m in e.get("media_content") or []:
+        if m.get("medium") == "image" or str(m.get("type", "")).startswith("image") or _IMG_EXT.search(m.get("url", "")):
+            cands.append(m.get("url"))
+    cands += [m.get("url") for m in e.get("media_thumbnail") or []]
+    for l in list(e.get("links") or []) + list(e.get("enclosures") or []):
+        if (l.get("rel") in (None, "enclosure")) and str(l.get("type", "")).startswith("image"):
+            cands.append(l.get("href") or l.get("url"))
+    im = e.get("image")
+    if isinstance(im, dict):
+        cands.append(im.get("href") or im.get("url"))
+    for c in cands:
+        u = _abs_image(c, base)
+        if u:
+            return u
+    html_parts = [c.get("value") for c in (e.get("content") or [])] + [e.get("summary")]
+    for part in html_parts:
+        if not part or "<img" not in part.lower():
+            continue
+        for img in BeautifulSoup(part, "lxml").find_all("img"):
+            try:
+                if min(int(img.get("width") or 99), int(img.get("height") or 99)) <= 3:
+                    continue  # tracking pixel
+            except ValueError:
+                pass
+            u = _abs_image(img.get("src") or img.get("data-src"), base)
+            if u and not _BAD_IMG.search(u):
+                return u
+    return None
+
+
 class Ctx:
     """Shared HTTP session."""
 
@@ -218,6 +324,101 @@ class Ctx:
         self._tr_off = False   # set after a quota/key error so we stop asking for the rest of the run
         self._tr_warned = False
         self._tr_count = 0
+        self._ann: dict[str, dict[str, float]] | None = None  # dedupe: group -> {key: time first announced}
+        self._pending: list[tuple[str, str]] = []              # keys of the watcher being checked, saved once it is delivered
+        self._ann_new = False
+        self.dedupe_skipped = 0
+        self._meta: dict[str, dict] = {}                       # article url -> {image, title, description} (this run)
+        self._meta_bad: set[str] = set()                       # hosts whose article pages failed in this run
+        self._meta_fetches: dict[str, int] = {}                # watcher -> article pages opened in this run
+
+    # ---- dedupe: the same article from two sources is announced once ---------------------------------
+    def _dedupe_group(self, w: dict) -> str | None:
+        v = w.get("dedupe", self.defaults.get("dedupe"))
+        return None if not v else ("default" if v is True else str(v))
+
+    def _ann_load(self) -> dict[str, dict[str, float]]:
+        if self._ann is None:
+            try:
+                self._ann = json.loads((STATE_DIR / "_announced.json").read_text("utf-8")).get("groups", {})
+            except (OSError, ValueError, AttributeError):
+                self._ann = {}
+        return self._ann
+
+    def fresh(self, w: dict, url: str | None, title: str | None = None) -> bool:
+        """True if this item has not been announced by any watcher of the same `dedupe:` group. Watchers without
+        `dedupe:` always get True. Keys are remembered once the watcher's messages were delivered (commit_dedupe)."""
+        group = self._dedupe_group(w)
+        if not group:
+            return True
+        keys = dedupe_keys(url, title)
+        if not keys:
+            return True
+        seen = self._ann_load().get(group, {})
+        dup = any(k in seen for k in keys)
+        self._pending += [(group, k) for k in keys]  # also remember the other spelling of a duplicate
+        if dup:
+            self.dedupe_skipped += 1
+            log(f"    = not announced again (already sent by another source): {clean(title or url, 90)}")
+        return not dup
+
+    def commit_dedupe(self) -> None:
+        if not self._pending:
+            return
+        ann = self._ann_load()
+        t = time.time()
+        for group, k in self._pending:
+            ann.setdefault(group, {}).setdefault(k, t)
+        self._pending = []
+        self._ann_new = True
+
+    def save_announced(self) -> None:
+        if not self._ann_new or self._ann is None:
+            return
+        cutoff, out = time.time() - 60 * 86400, {}
+        for group, keys in self._ann.items():
+            kept = sorted(((k, t) for k, t in keys.items() if t >= cutoff), key=lambda kv: kv[1])[-4000:]
+            if kept:
+                out[group] = dict(kept)
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        (STATE_DIR / "_announced.json").write_text(
+            json.dumps({"v": 1, "groups": out}, ensure_ascii=False, separators=(",", ":")), "utf-8")
+
+    # ---- pictures --------------------------------------------------------------------------------------
+    def thumbs_on(self, w: dict) -> bool:
+        return bool(w.get("thumbnails", self.defaults.get("thumbnails", False)))
+
+    def page_meta(self, w: dict, url: str) -> dict:
+        """{'image', 'title', 'description'} of an article page (og: tags). {} when the page can't be read or after
+        too many page loads for this watcher in one run (thumbnails_max, default 5). Never raises."""
+        if url in self._meta:
+            return self._meta[url]
+        host = urlparse(url).netloc.lower()
+        n = self._meta_fetches.get(w["name"], 0)
+        if host in self._meta_bad or host in self.dead_hosts or n >= int(w.get("thumbnails_max", 5)):
+            return {}
+        self._meta_fetches[w["name"]] = n + 1
+        meta: dict = {}
+        try:
+            fw = {"headers": w.get("headers", {}), "user_agent": w.get("user_agent"), "timeout": min(15, self.timeout)}
+            soup = BeautifulSoup(self.get(url, fw).content[:600_000], "lxml")
+
+            def tag(*names):
+                for nm in names:
+                    el = soup.find("meta", attrs={"property": nm}) or soup.find("meta", attrs={"name": nm})
+                    if el and el.get("content", "").strip():
+                        return el["content"].strip()
+                return None
+
+            meta["image"] = _abs_image(tag("og:image:secure_url", "og:image", "twitter:image", "twitter:image:src"), url)
+            meta["title"] = clean(tag("og:title", "twitter:title") or (soup.title.get_text() if soup.title else ""), 250)
+            meta["description"] = clean(tag("og:description", "description", "twitter:description"), 600)
+        except Exception as e:  # a missing picture must never break a watcher
+            log(f"    (no picture: {url[:80]}: {short_error(e)[0]})")
+            if not (isinstance(e, requests.HTTPError) and e.response is not None and e.response.status_code in (404, 410)):
+                self._meta_bad.add(host)  # blocked or down: don't try its other pages in this run
+        self._meta[url] = meta
+        return meta
 
     # ---- translation (Google Cloud Translation Basic v2) -------------------------------------------
     def _tr_target(self, w: dict) -> str | None:
@@ -431,7 +632,8 @@ def check_sitemap(w: dict, prev: dict | None, ctx: Ctx):
               "new": [], "upd": [], "gone": [], "info": [], "extra_upd": 0, "fresh": old is None and has_urls}
         lastmod_changed = old is None or old.get("lastmod") != c.get("lastmod")
         if has_urls:
-            ch["new"] = [u for u in c["urls"] if u not in old_urls and not ignored(u) and kw_ok(kw, u)]
+            ch["new"] = [u for u in c["urls"] if u not in old_urls and not ignored(u) and kw_ok(kw, u)
+                         and ctx.fresh(w, u)]
             ch["upd"] = [(u, old_urls[u], m) for u, m in c["urls"].items()
                          if u in old_urls and m != old_urls[u] and not ignored(u) and kw_ok(kw, u)]
             if notify_removed:
@@ -446,11 +648,22 @@ def check_sitemap(w: dict, prev: dict | None, ctx: Ctx):
             ch["extra_upd"] = 1
         changes.append(ch)
 
+    # ---- pictures (opt-in): a new page that has its own picture gets its own message, with title and picture
+    rich: dict[str, dict] = {}
+    if ctx.thumbs_on(w):
+        for ch in changes:
+            for u in list(ch["new"]):
+                m = ctx.page_meta(w, u)  # opens the page; at most `thumbnails_max` (default 5) per run
+                if m.get("image") and len(rich) < int(w.get("thumbnails_max", 5)):
+                    rich[u] = m
+                    ch["new"].remove(u)
+
     # ---- fetch the changed pages and compare with their snapshots
     detail: dict[str, tuple] = {}
     skipped = 0
     if snap_on:
-        targets = [u for ch in changes for u in ch["new"] + [x[0] for x in ch["upd"]] if snappable(u)]
+        targets = ([u for ch in changes for u in ch["new"] + [x[0] for x in ch["upd"]] if snappable(u)]
+                   + [u for u in rich if snappable(u)])
         budget = int(w.get("snapshot_max_fetch", 15))
         skipped = max(0, len(targets) - budget)
         for u in targets[:budget]:
@@ -512,8 +725,18 @@ def check_sitemap(w: dict, prev: dict | None, ctx: Ctx):
         for loc in old_children:
             if loc not in cur and loc not in top:  # no longer listed in the index at all
                 sections.append((loc.rsplit("/", 1)[-1], ["🗑️ sitemap removed"], 0, 0, None, loc, False))
+    def rich_notes() -> list[Note]:
+        out = []
+        for u, m in rich.items():
+            title = m.get("title") or u
+            tr = ctx.tr(w, title)
+            desc = cut(m.get("description"), 300) or "\n".join(annotate(u, True))
+            body = (f"🌐 **{clean(tr, 220).replace('*', '')}**" + ("\n\n" if desc else "") if tr else "") + desc
+            out.append(Note(clean(title, 250), body.strip(), u, image=m.get("image")))
+        return out
+
     if not sections:
-        return state_out(), []
+        return state_out(), rich_notes()
 
     def summary(n_new: int, n_upd: int) -> str:
         parts = []
@@ -530,7 +753,7 @@ def check_sitemap(w: dict, prev: dict | None, ctx: Ctx):
             notes.append(Note(f"{name} · {s}" if s else name, "\n".join(lines), one or loc))
         if skipped:
             notes[-1].body += f"\n… page diffs skipped for {skipped} more page(s) (snapshot_max_fetch)"
-        return state_out(), notes
+        return state_out(), notes + rich_notes()
 
     total_new = sum(s[2] for s in sections)
     total_upd = sum(s[3] for s in sections)
@@ -538,7 +761,7 @@ def check_sitemap(w: dict, prev: dict | None, ctx: Ctx):
     link = singles[0] if (total_new + total_upd == 1 and singles) else w["url"]
     body = "\n\n".join(f"**{name}**" + (" _(new sitemap)_" if fresh else "") + "\n" + "\n".join(lines)
                        for name, lines, _n, _u, _o, _l, fresh in sections)
-    return state_out(), [Note(summary(total_new, total_upd) or "Sitemap changed", body, link)]
+    return state_out(), [Note(summary(total_new, total_upd) or "Sitemap changed", body, link)] + rich_notes()
 
 
 # --------------------------------------------------------------------------- WordPress REST
@@ -578,7 +801,7 @@ def check_wp(w: dict, prev: dict | None, ctx: Ctx):
     base, _, qs = w["url"].partition("?")
     diff_on = bool(w.get("diff"))
     dfields = list(w.get("diff_fields", ["content"]))
-    thumbs_on = bool(w.get("thumbnails"))
+    thumbs_on = ctx.thumbs_on(w)
     fields = (w.get("fields", WP_FIELDS) + ("," + ",".join(dfields) if diff_on else "")
               + (",media_details,featured_media" if thumbs_on else ""))
     params = {"per_page": 100, "orderby": "modified", "order": "desc", "_fields": fields}
@@ -643,7 +866,8 @@ def check_wp(w: dict, prev: dict | None, ctx: Ctx):
     if prev is None:
         return state, []
 
-    new = [(i, v) for i, v in cur.items() if i not in seen and kw_ok(kw, v["title"], v["link"], v.get("text"))]
+    new = [(i, v) for i, v in cur.items() if i not in seen and kw_ok(kw, v["title"], v["link"], v.get("text"))
+           and ctx.fresh(w, v["link"], v["title"])]
     mod = [(i, v, seen[i]) for i, v in cur.items()
            if i in seen and v["modified"] != seen[i].get("modified") and kw_ok(kw, v["title"], v["link"], v.get("text"))]
     limit = 10 if diff_on else 15
@@ -746,19 +970,26 @@ def check_rss(w: dict, prev: dict | None, ctx: Ctx):
     if prev is None or not new_ids:
         return state, []
     new_ids = [i for i in new_ids if kw_ok(kw, rss_text(entries[i]))]
+    new_ids = [i for i in new_ids if ctx.fresh(w, entries[i].get("link"), clean(entries[i].get("title"), 250))]
     if not new_ids:
         return state, []
     max_n = w.get("max_per_run", 10)
     notes = []
+    pics = ctx.thumbs_on(w)
     for eid in reversed(new_ids[:max_n]):  # oldest first
         e = entries[eid]
-        body = clean(e.get("summary"), 350)
+        body = cut(e.get("summary"), 350)
         tr = ctx.tr(w, clean(e.get("title"), 250))
         if tr:  # bold translation, then an empty line, then the original summary
             body = f"🌐 **{clean(tr, 220).replace('*', '')}**" + ("\n\n" + body if body else "")
         if e.get("published"):
             body += f"\n_{e['published']}_"
-        notes.append(Note(clean(e.get("title"), 250) or "(untitled)", body.strip(), e.get("link")))
+        image = None
+        if pics:  # the item's own picture from the feed; if the feed has none, the article page's og:image
+            image = rss_image(e, e.get("link") or w["url"])
+            if not image and e.get("link"):
+                image = ctx.page_meta(w, e["link"]).get("image")
+        notes.append(Note(clean(e.get("title"), 250) or "(untitled)", body.strip(), e.get("link"), image=image))
     if len(new_ids) > max_n:
         notes.append(Note(f"… and {len(new_ids) - max_n} more new items", "", w["url"]))
     return state, notes
@@ -902,7 +1133,7 @@ def check_matches(w: dict, prev: dict | None, ctx: Ctx):
             except requests.RequestException:
                 continue
         seen[i] = title
-        if kw_ok(kw, text, title, i):
+        if kw_ok(kw, text, title, i) and ctx.fresh(w, link if link != w["url"] else None, title):
             found.append(md_link(clean(title) or i, link) + (ctx.tline(w, title) if len(found) < 20 else ""))
     if len(seen) > 3000:
         seen = dict(list(seen.items())[-3000:])
@@ -965,7 +1196,10 @@ def check_page(w: dict, prev: dict | None, ctx: Ctx):
         state = {"links": merged}  # every link counts as seen, matching the keywords or not
         new = {u: t for u, t in new.items() if kw_ok(kw, t, u)}
         changed = {u: ot for u, ot in changed.items() if kw_ok(kw, ot[0], ot[1], u)}
-        if prev is None or not (new or changed):
+        if prev is None:
+            return state, []
+        new = {u: t for u, t in new.items() if ctx.fresh(w, u, t)}  # not announced yet by another source
+        if not (new or changed):
             return state, []
         lines = bullets("🆕", [md_link(t or u, u) + (ctx.tline(w, t) if i < 20 else "")
                                for i, (u, t) in enumerate(new.items())], 20)
@@ -1195,8 +1429,8 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
         batches.append(cur)
     for batch in batches:
         for _ in range(4):
-            r = requests.post(webhook, json={"embeds": batch, "username": "Tall Top Tipster",
-                                             "avatar_url": "https://i.ibb.co/YTXt6c1x/mg.png",
+            r = requests.post(webhook, json={"embeds": batch, "username": BOT["username"],
+                                             "avatar_url": BOT["avatar_url"],
                                              "allowed_mentions": {"parse": []}}, timeout=20)
             if r.status_code == 429:
                 time.sleep(float(r.json().get("retry_after", 2)) + 0.5)
@@ -1293,9 +1527,11 @@ def run_watcher(w: dict, ctx: Ctx, dry_run: bool) -> None:
         log(f"  - {name}: skipped, {host} could not be reached in this run ({ctx.dead_hosts[host]})")
         ctx.skipped[host] = ctx.skipped.get(host, 0) + 1
         return
+    ctx._pending = []
     try:
         data, notes = CHECKERS[w["type"]](w, prev, ctx)
     except Exception as e:
+        ctx._pending = []
         fails += 1
         short, unreachable = short_error(e, ctx.timeout)
         log(f"  ✗ {name}: {short} (failure #{fails})  [{clean(str(e), 300)}]")
@@ -1317,8 +1553,10 @@ def run_watcher(w: dict, ctx: Ctx, dry_run: bool) -> None:
     try:
         deliver(w, notes, dry_run)
     except Exception as e:
+        ctx._pending = []
         log(f"  ✗ {name}: notification failed ({e}); will retry next run")
         return  # state not saved, so the change is reported again next time
+    ctx.commit_dedupe()  # delivered (or nothing to deliver): these items now count as announced for other sources
     if not dry_run:
         save_state(name, {"v": 1, "fails": 0, "checked": now().isoformat(timespec="seconds"), "data": data})
         if fails >= threshold:  # an alert was sent earlier: tell that it works again
@@ -1386,9 +1624,88 @@ _LIST_KEYS = ("exclude_selectors", "ignore_patterns", "ignore_urls", "include_ch
               "snapshot_urls", "diff_fields", "keywords", "strip_patterns")
 
 
+def announce_watchers(watchers: list[dict], defaults: dict, dry_run: bool) -> None:
+    """One-off Discord messages when a watcher is added, paused, switched back on or removed in config.yaml, so
+    everyone in the channel knows it was a deliberate change. The first time this runs it only records the
+    current list, without messages."""
+    path = STATE_DIR / "_watchers.json"
+    now_set = {w["name"]: {"label": label(w), "url": w["url"], "type": w["type"], "mode": w.get("mode", ""),
+                           "enabled": bool(w.get("enabled", True))} for w in watchers}
+    try:
+        old = json.loads(path.read_text("utf-8")).get("watchers")
+        if not isinstance(old, dict):
+            old = None
+    except (OSError, ValueError, AttributeError):
+        old = None
+
+    def save() -> None:
+        if not dry_run:
+            STATE_DIR.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"v": 1, "watchers": now_set}, ensure_ascii=False, indent=0), "utf-8")
+
+    if old is None:
+        save()
+        return
+    added = [i for n, i in now_set.items() if i["enabled"] and n not in old]
+    resumed = [i for n, i in now_set.items() if i["enabled"] and n in old and not old[n].get("enabled", True)]
+    paused = [i for n, i in now_set.items() if not i["enabled"] and n in old and old[n].get("enabled", True)]
+    removed = [o for n, o in old.items() if n not in now_set and o.get("enabled", True)]
+    # a watcher that only got another name (same address, type and mode) is neither new nor removed
+    ident = lambda i: (i["url"], i["type"], i.get("mode", ""))  # noqa: E731
+    gone = {ident(o) for o in removed}
+    renamed = {ident(i) for i in added} & gone
+    added = [i for i in added if ident(i) not in renamed]
+    removed = [o for o in removed if ident(o) not in renamed]
+    if old == now_set:
+        return
+    if not (added or resumed or paused or removed) or defaults.get("announce_changes", True) is False:
+        save()
+        return
+
+    def note(items: list[dict], icon: str, one: str, many: str, what: str, color: int) -> Note | None:
+        if not items:
+            return None
+        if len(items) == 1:
+            i = items[0]
+            return Note(f"{icon} {one}: {i['label']}", f"{i['url']}\n{what}", i["url"], color)
+        extra = "\nMany sources changed at once. If you did not expect this, check the history of config.yaml on GitHub." \
+            if len(items) >= 5 and icon in ("⏸️", "🗑️") else ""
+        lines = [f"• {md_link(i['label'], i['url'])}" for i in items[:20]]
+        if len(items) > 20:
+            lines.append(f"… and {len(items) - 20} more")
+        return Note(f"{icon} {many.format(n=len(items))}", "\n".join(lines) + f"\n{what}{extra}", None, color)
+
+    notes = [n for n in (
+        note(added, "🆕", "Now tracking", "Now tracking {n} new sources", "A new source was added to config.yaml.", 0x2ECC71),
+        note(resumed, "▶️", "Tracking switched back on", "Tracking switched back on for {n} sources",
+             "Switched back on in config.yaml.", 0x2ECC71),
+        note(paused, "⏸️", "Tracking paused", "Tracking paused for {n} sources",
+             "Switched off in config.yaml (`enabled: false`). This was a deliberate change, not an error.", 0x95A5A6),
+        note(removed, "🗑️", "Tracking stopped", "Tracking stopped for {n} sources",
+             "Removed from config.yaml. This was a deliberate change, not an error.", 0x95A5A6),
+    ) if n]
+    if dry_run:
+        for n in notes:
+            print(f"\n--- would announce: {n.title}\n{n.body}\n")
+        return
+    webhook = os.environ.get("DISCORD_WEBHOOK_URL")
+    try:
+        if not webhook:
+            raise RuntimeError("DISCORD_WEBHOOK_URL is not set")
+        send_discord(webhook, "Monitor status", "status", notes)
+    except Exception as e:
+        log(f"  ✗ could not announce the changed watcher list ({e}); will retry next run")
+        return  # list not saved, so it is announced again next run
+    log(f"announced: {len(added)} added, {len(resumed)} switched on, {len(paused)} paused, {len(removed)} removed")
+    save()
+
+
 def cmd_run(args) -> None:
     defaults, watchers = load_config()
+    configure_bot(defaults)
     ctx = Ctx(defaults)
+    if not args.only:
+        announce_watchers(watchers, defaults, args.dry_run)
     todo = [w for w in watchers if w.get("enabled", True)]
     if args.only:
         todo = [w for w in watchers if w["name"] == args.only]
@@ -1405,6 +1722,9 @@ def cmd_run(args) -> None:
     flush_alerts(ctx)
     if not args.dry_run:
         ctx.save_translations()
+        ctx.save_announced()
+    if ctx.dedupe_skipped:
+        log(f"{ctx.dedupe_skipped} duplicate item(s) not announced again")
     if ctx._tr_count:
         log(f"translated {ctx._tr_count} characters this run")
     if not args.dry_run and not args.only:
