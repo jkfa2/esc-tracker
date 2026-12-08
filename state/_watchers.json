@@ -496,7 +496,7 @@
 "url": "https://www.lrt.lt/projektai/eurovizija",
 "type": "page",
 "mode": "text",
-"enabled": true
+"enabled": false
 },
 "Luxembourg - Homepage (EN)": {
 "label": "🇱🇺 eurovision.rtl.lu - News (EN)",
@@ -809,6 +809,13 @@
 "Belgium - VRT Communicatie RSS": {
 "label": "🇧🇪 communicatie.vrt.be - Press Release",
 "url": "https://communicatie.vrt.be/feed",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
+"Croatia - HRT Magazin RSS": {
+"label": "🇭🇷 hrt.hr - HRT Magazin RSS",
+"url": "https://feed.hrt.hr/magazin/page.xml",
 "type": "rss",
 "mode": "",
 "enabled": true
