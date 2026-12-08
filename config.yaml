@@ -36,7 +36,6 @@ watchers:
     url: https://festivali.rtsh.al/sitemap_index.xml
     enabled: false
     deep: true
-    thumbnails: true
     dedupe: albania
 
   - name: Cyprus - RIK Corporate Sitemap
@@ -45,7 +44,6 @@ watchers:
     url: https://corporate.rik.cy/sitemap.xml
     enabled: true
     keywords: ["=esc", "eurovision"]
-    thumbnails: true
 
   - name: Eurovision - Sitemap
     label: 🌐 eurovision.com - Sitemap
@@ -54,7 +52,6 @@ watchers:
     enabled: false  # 403 error
     snapshots: true
     snapshot_selector: ["#main-content"]
-    thumbnails: true
 
   - name: Greece - Sitemap
     label: 🇬🇷 eurovision.ert.gr - Sitemap
@@ -62,7 +59,6 @@ watchers:
     url: https://eurovision.ert.gr/sitemap_index.xml
     enabled: false    # randomly gives a 404 despite page existing
     deep: true
-    thumbnails: true
 
   - name: Malta - Sitemap
     label: 🇲🇹 maltaeurovision.mt - Sitemap
@@ -71,7 +67,6 @@ watchers:
     enabled: false  # not necessary as WP picks up same stuff
     deep: true
     translate: false
-    thumbnails: true
     dedupe: malta
 
   - name: Moldova - Sitemap
@@ -81,7 +76,6 @@ watchers:
     enabled: true
     deep: true
     snapshots: true
-    thumbnails: true
     dedupe: moldova
 
   - name: Romania - Sitemap
@@ -90,7 +84,6 @@ watchers:
     url: https://eurovisionromania.ro/sitemap.xml
     enabled: true
     deep: true
-    thumbnails: true
     dedupe: romania
 
   - name: Ukraine - Sitemap
@@ -99,7 +92,6 @@ watchers:
     url: https://eurovision.ua/sitemap_index.xml
     enabled: false          # paused: Cloudflare blocks GitHub's servers (403)
     deep: true
-    thumbnails: true
 
   # ── Not set up yet: page diffs for sitemaps ────────────────────────────────
   #    Add these lines to any sitemap watcher above to see WHAT changed on each page:
