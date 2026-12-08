@@ -232,13 +232,13 @@ Other commands: `python monitor.py list`, `python monitor.py run --dry-run` (pri
 ## Pictures in messages (`thumbnails: true`)
 
 Add `thumbnails: true` to a watcher and the message gets a small picture at the top right (click it in Discord to
-enlarge). It works for WordPress, RSS and sitemap watchers, and it is always the picture that belongs to the article, never
+enlarge to the full picture). The picture in the message itself is always small, whatever the file size: Discord decides that. It works for WordPress, RSS and sitemap watchers, and it is always the picture that belongs to the article, never
 a generic image. If no picture can be found, the message is sent without one. `thumbnails_max: 5` is the most article pages
 a watcher opens per run to look for pictures. You can switch it on for everything with `thumbnails: true` under
 `defaults:`, and off for one watcher with `thumbnails: false`.
 
 **RSS:** each item gets its own picture, taken from the feed (the media tags and image attachments that many feeds carry, or
-the first real picture in the item's text). If the feed has none for that item, the monitor opens the article and uses
+the first real picture in the item's text). When a feed offers several sizes, the widest one is used. If the feed has none for that item, the monitor opens the article and uses
 its `og:image`, the picture the site itself shows when the article is shared. Not every site has one.
 
 **Sitemap:** a sitemap only lists addresses, so for each new page (the first `thumbnails_max` per run) the monitor opens
@@ -248,8 +248,9 @@ the usual list message.
 
 **WordPress:**
 
-- **Media watcher** (`/wp-json/wp/v2/media`): the first new picture (jpg, png, gif or webp). The "medium" size is used
-  when WordPress made one, so Discord doesn't have to load a huge original. PDFs, video and SVG get no picture.
+- **Media watcher** (`/wp-json/wp/v2/media`): the first new picture (jpg, png, gif or webp), in its full original size. Only a file
+  over 8 MB gets a smaller version (large, then medium), because Discord stops showing pictures above about 10 MB.
+  PDFs, video and SVG get no picture.
 - **Posts and pages**: the featured image of the first new item that has one (one extra small request per item, at most 3
   per run).
 

@@ -267,11 +267,18 @@ def _abs_image(src: str | None, base: str | None) -> str | None:
 def rss_image(e, base: str | None) -> str | None:
     """Picture that belongs to a feed item: media tags and image enclosures first, then the first real <img>
     inside the item's own text. None if the feed carries no picture for it."""
-    cands: list[str | None] = []
-    for m in e.get("media_content") or []:
-        if m.get("medium") == "image" or str(m.get("type", "")).startswith("image") or _IMG_EXT.search(m.get("url", "")):
-            cands.append(m.get("url"))
-    cands += [m.get("url") for m in e.get("media_thumbnail") or []]
+    def width(m) -> int:
+        try:
+            return int(m.get("width") or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    # media tags: the widest one that declares its size comes first (the original rather than a small thumbnail)
+    media = [m for m in e.get("media_content") or []
+             if m.get("medium") == "image" or str(m.get("type", "")).startswith("image") or _IMG_EXT.search(m.get("url", ""))]
+    media += list(e.get("media_thumbnail") or [])
+    media.sort(key=lambda m: -width(m))  # stable: without sizes, media:content stays before media:thumbnail
+    cands: list[str | None] = [m.get("url") for m in media]
     for l in list(e.get("links") or []) + list(e.get("enclosures") or []):
         if (l.get("rel") in (None, "enclosure")) and str(l.get("type", "")).startswith("image"):
             cands.append(l.get("href") or l.get("url"))
@@ -775,12 +782,18 @@ def wp_thumb(media: dict) -> str | None:
     picture Discord can show."""
     if (media.get("mime_type") or "") not in THUMB_TYPES:
         return None
-    sizes = (media.get("media_details") or {}).get("sizes") or {}
-    for name in ("medium", "medium_large", "large"):
+    details = media.get("media_details") or {}
+    sizes = details.get("sizes") or {}
+    original = media.get("source_url") or (sizes.get("full") or {}).get("source_url")
+    filesize = details.get("filesize")
+    # the largest version: the original file, unless it is huge (Discord stops showing pictures above ~10 MB)
+    if original and not (isinstance(filesize, int) and filesize > 8_000_000):
+        return original
+    for name in ("large", "medium_large", "medium"):
         u = (sizes.get(name) or {}).get("source_url")
         if u:
             return u
-    return media.get("source_url") or None
+    return original or None
 
 
 def wp_text(it: dict, fields: list[str]) -> str:
