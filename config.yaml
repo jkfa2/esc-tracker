@@ -36,6 +36,8 @@ watchers:
     url: https://festivali.rtsh.al/sitemap_index.xml
     enabled: false
     deep: true
+    thumbnails: true
+    dedupe: albania
 
   - name: Cyprus - RIK Corporate Sitemap
     label: 🇨🇾 corporate.rik.cy - Sitemap
@@ -43,6 +45,7 @@ watchers:
     url: https://corporate.rik.cy/sitemap.xml
     enabled: true
     keywords: ["=esc", "eurovision"]
+    thumbnails: true
 
   - name: Eurovision - Sitemap
     label: 🌐 eurovision.com - Sitemap
@@ -51,6 +54,7 @@ watchers:
     enabled: false  # 403 error
     snapshots: true
     snapshot_selector: ["#main-content"]
+    thumbnails: true
 
   - name: Greece - Sitemap
     label: 🇬🇷 eurovision.ert.gr - Sitemap
@@ -58,6 +62,7 @@ watchers:
     url: https://eurovision.ert.gr/sitemap_index.xml
     enabled: false    # randomly gives a 404 despite page existing
     deep: true
+    thumbnails: true
 
   - name: Malta - Sitemap
     label: 🇲🇹 maltaeurovision.mt - Sitemap
@@ -66,6 +71,8 @@ watchers:
     enabled: false  # not necessary as WP picks up same stuff
     deep: true
     translate: false
+    thumbnails: true
+    dedupe: malta
 
   - name: Moldova - Sitemap
     label: 🇲🇩 eurovision.md - Sitemap
@@ -74,6 +81,8 @@ watchers:
     enabled: true
     deep: true
     snapshots: true
+    thumbnails: true
+    dedupe: moldova
 
   - name: Romania - Sitemap
     label: 🇷🇴 eurovisionromania.ro - Sitemap
@@ -81,6 +90,8 @@ watchers:
     url: https://eurovisionromania.ro/sitemap.xml
     enabled: true
     deep: true
+    thumbnails: true
+    dedupe: romania
 
   - name: Ukraine - Sitemap
     label: 🇺🇦 eurovision.ua - Sitemap
@@ -88,6 +99,7 @@ watchers:
     url: https://eurovision.ua/sitemap_index.xml
     enabled: false          # paused: Cloudflare blocks GitHub's servers (403)
     deep: true
+    thumbnails: true
 
   # ── Not set up yet: page diffs for sitemaps ────────────────────────────────
   #    Add these lines to any sitemap watcher above to see WHAT changed on each page:
@@ -111,6 +123,7 @@ watchers:
     url: https://festivali.rtsh.al/wp-json/wp/v2/media
     enabled: true
     thumbnails: true
+    dedupe: albania
 
   - name: Albania FiK website - WP Artists
     label: 🇦🇱 festivali.rtsh.al - Artists
@@ -119,6 +132,7 @@ watchers:
     enabled: true
     diff: true
     thumbnails: true
+    dedupe: albania
 
   - name: Albania FiK website - WP Pages
     label: 🇦🇱 festivali.rtsh.al - Pages
@@ -127,6 +141,7 @@ watchers:
     enabled: true
     diff: true
     thumbnails: true
+    dedupe: albania
 
   - name: Albania FiK website - WP Posts
     label: 🇦🇱 festivali.rtsh.al - Posts
@@ -135,6 +150,7 @@ watchers:
     enabled: true
     diff: true
     thumbnails: true
+    dedupe: albania
 
   - name: Greece - WP Media
     label: 🇬🇷 eurovision.ert.gr - Media
@@ -143,6 +159,7 @@ watchers:
     enabled: true
     cache_bust: true
     thumbnails: true
+    dedupe: greece
 
   - name: Greece - WP Posts
     label: 🇬🇷 eurovision.ert.gr - Posts
@@ -152,6 +169,7 @@ watchers:
     cache_bust: true
     diff: true
     thumbnails: true
+    dedupe: greece
 
   - name: Greece - WP Pages
     label: 🇬🇷 eurovision.ert.gr - Pages
@@ -161,6 +179,7 @@ watchers:
     cache_bust: true
     diff: true
     thumbnails: true
+    dedupe: greece
 
   - name: Malta - WP Media
     label: 🇲🇹 maltaeurovision.mt - Media
@@ -170,6 +189,7 @@ watchers:
     cache_bust: true
     translate: false
     thumbnails: true
+    dedupe: malta
 
   - name: Malta - WP Posts
     label: 🇲🇹 maltaeurovision.mt - Posts
@@ -180,6 +200,7 @@ watchers:
     translate: false
     diff: true
     thumbnails: true
+    dedupe: malta
 
   - name: Malta - WP Pages
     label: 🇲🇹 maltaeurovision.mt - Pages
@@ -190,6 +211,7 @@ watchers:
     translate: false
     diff: true
     thumbnails: true
+    dedupe: malta
 
   - name: Romania - WP Media
     label: 🇷🇴 eurovisionromania.ro - Media
@@ -198,6 +220,7 @@ watchers:
     enabled: true
     cache_bust: true
     thumbnails: true
+    dedupe: romania
 
   - name: Romania - WP Posts
     label: 🇷🇴 eurovisionromania.ro - Posts
@@ -207,6 +230,7 @@ watchers:
     cache_bust: true
     diff: true
     thumbnails: true
+    dedupe: romania
 
   - name: Romania - WP Pages
     label: 🇷🇴 eurovisionromania.ro - Pages
@@ -216,6 +240,7 @@ watchers:
     cache_bust: true
     diff: true
     thumbnails: true
+    dedupe: romania
 
   - name: San Marino - WP Media
     label: 🇸🇲 dreamingsanmarinosongcontest.com - Media
@@ -224,6 +249,7 @@ watchers:
     enabled: true
     cache_bust: true
     thumbnails: true
+    dedupe: sanmarino
 
   - name: San Marino - WP Posts
     label: 🇸🇲 dreamingsanmarinosongcontest.com - Posts
@@ -233,6 +259,7 @@ watchers:
     cache_bust: true
     diff: true
     thumbnails: true
+    dedupe: sanmarino
 
   - name: San Marino - WP Pages
     label: 🇸🇲 dreamingsanmarinosongcontest.com - Pages
@@ -242,6 +269,7 @@ watchers:
     cache_bust: true
     diff: true
     thumbnails: true
+    dedupe: sanmarino
 
   - name: San Marino - SMSC WP Media
     label: 🇸🇲 sanmarinosongcontest.com - Media
@@ -250,6 +278,7 @@ watchers:
     enabled: true
     cache_bust: true
     thumbnails: true
+    dedupe: sanmarino
 
   - name: San Marino - SMSC WP Posts
     label: 🇸🇲 sanmarinosongcontest.com - Posts
@@ -259,6 +288,7 @@ watchers:
     cache_bust: true
     diff: true
     thumbnails: true
+    dedupe: sanmarino
 
   - name: San Marino - SMSC WP Pages
     label: 🇸🇲 sanmarinosongcontest.com - Pages
@@ -268,6 +298,7 @@ watchers:
     cache_bust: true
     diff: true
     thumbnails: true
+    dedupe: sanmarino
 
   # ── Not set up yet: text diffs for WordPress ───────────────────────────────
   #    Works for posts, pages and custom post types such as "artistet". Add to a watcher:
@@ -404,6 +435,7 @@ watchers:
     mode: links
     selector: "div.more-top-news.d-flex"
     notify_title_changes: true
+    dedupe: bulgaria
 
   - name: Bulgaria - BNT Eurovision Regulations
     label: 🇧🇬 bnt.bg - Евровизия Regulations
@@ -428,6 +460,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'div.lg\:-mx-4 > div.flex.flex-col'
+    dedupe: croatia
 
   - name: Croatia - Eurosong
     label: 🇭🇷 hrt.hr - Eurosong
@@ -436,6 +469,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'div.lg\:-mx-4 > div.flex.flex-col'
+    dedupe: croatia
 
   - name: Croatia - Regulations
     label: 🇭🇷 hrt.hr - Regulations
@@ -478,6 +512,7 @@ watchers:
     enabled: true
     mode: links
     keywords: ["grand prix", "eurovision"]
+    dedupe: denmark
 
   - name: Denmark - DR Presse
     label: 🇩🇰 dr.dk - Presse
@@ -487,6 +522,7 @@ watchers:
     mode: links
     selector: 'div.hydra-site-front-page-content > div.dre-container.dre-container--margin-bottom'
     keywords: ["grand prix", "eurovision"]
+    dedupe: denmark
 
   - name: Denmark - Ekstrabladet
     label: 🇩🇰 ekstrabladet.dk - Event & Kultur
@@ -513,6 +549,7 @@ watchers:
     enabled: true
     mode: links
     exclude_selectors: ["header", "footer", "nav"]
+    dedupe: estonia
 
   - name: Estonia - Eurovision page
     label: 🇪🇪 eeter.err.ee - Eurovision
@@ -521,6 +558,7 @@ watchers:
     enabled: true
     mode: links
     selector: '#main'
+    dedupe: estonia
 
   - name: Estonia - Eesti Laul submissions page
     label: 🇪🇪 eeter.err.ee - Eesti Laul submissions
@@ -594,6 +632,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'div.td-ss-main-content'
+    dedupe: greece
 
   - name: Hungary - Telex Eurovision
     label: 🇭🇺 telex.hu - Eurovision
@@ -644,14 +683,16 @@ watchers:
     enabled: true
     mode: links
     notify_title_changes: false
+    dedupe: italy
 
   - name: Lithuania - Eurovizija page
     label: 🇱🇹 lrt.lt - Eurovizija page
     type: page
     url: https://www.lrt.lt/projektai/eurovizija
-    enabled: true
+    enabled: false   # javascript
     mode: text
     exclude_selectors: ["header", "footer", "nav"]
+    dedupe: lithuania
 
   - name: Luxembourg - Homepage (EN)
     label: 🇱🇺 eurovision.rtl.lu - News (EN)
@@ -660,6 +701,7 @@ watchers:
     enabled: true
     mode: links
     translate: false
+    dedupe: luxembourg
 
   - name: Luxembourg - Homepage (FR)
     label: 🇱🇺 eurovision.rtl.lu - News (FR)
@@ -667,6 +709,7 @@ watchers:
     url: https://eurovision.rtl.lu/news/fr
     enabled: true
     mode: links
+    dedupe: luxembourg
 
   - name: Luxembourg - Homepage (LU)
     label: 🇱🇺 eurovision.rtl.lu - News (LU)
@@ -674,6 +717,7 @@ watchers:
     url: https://eurovision.rtl.lu/news/lu
     enabled: true
     mode: links
+    dedupe: luxembourg
 
   - name: Luxembourg - LU Search
     label: 🇱🇺 rtl.lu - Eurovision search (LU)
@@ -682,6 +726,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'div.TwoColumnContainer_container__Q8W_O > div'
+    dedupe: luxembourg
 
   - name: Luxembourg - EN Search
     label: 🇱🇺 today.rtl.lu - Eurovision search (EN)
@@ -691,6 +736,7 @@ watchers:
     mode: links
     selector: 'div.TwoColumnContainer_container__Q8W_O > div'
     translate: false
+    dedupe: luxembourg
 
   - name: Luxembourg - FR Search
     label: 🇱🇺 infos.rtl.lu - Eurovision search (FR)
@@ -699,6 +745,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'div.TwoColumnContainer_container__Q8W_O > div'
+    dedupe: luxembourg
 
   - name: Malta - Eurovision website
     label: 🇲🇹 maltaeurovision.mt - News section
@@ -707,6 +754,7 @@ watchers:
     enabled: true
     mode: links
     exclude_selectors: ["header", "footer", "nav"]
+    dedupe: malta
 
   - name: Moldova - Concurentii 2027
     label: 🇲🇩 eurovision.md - Concurentii 2027
@@ -715,6 +763,7 @@ watchers:
     enabled: true
     mode: text
     selector: 'main.site-content'
+    dedupe: moldova
 
   - name: Moldova - Comunicate TRM
     label: 🇲🇩 trm.md - Comunicate TRM
@@ -737,6 +786,7 @@ watchers:
     enabled: true
     mode: links
     exclude_selectors: ["header", "footer", "nav"]
+    dedupe: moldova
 
   - name: Monaco - L'Observateur de Monaco News
     label: 🇲🇨 lobservateurdemonaco.com - Eurovision news
@@ -806,6 +856,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'div.col.fc:nth-of-type(4) > div.group.rich'
+    dedupe: norway
 
   - name: Norway - MGP Search
     label: 🇳🇴 nrk.no - MGP Search
@@ -814,6 +865,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'div.nrkno-search-page__content'
+    dedupe: norway
 
   - name: Norway - NRK Presse
     label: 🇳🇴 nrk.no - NRK Presse
@@ -823,6 +875,7 @@ watchers:
     mode: links
     selector: 'ul.wp-block-rss.columns-3'
     keywords: ["mgp", "grand prix", "eurovision"]
+    dedupe: norway
 
   - name: Poland - Eurowizja regulations
     label: 🇵🇱 eurowizja.tvp.pl - Regulaminy
@@ -848,6 +901,7 @@ watchers:
     mode: links
     selector: 'div.right > div'
     keywords: ["eurovision", "selectia nationala", "selecția națională"]
+    dedupe: romania
 
   - name: San Marino - Dreaming San Marino Song Contest Casting Page
     label: 🇸🇲 dreamingsanmarinosongcontest.com - Casting
@@ -936,6 +990,7 @@ watchers:
     enabled: true
     mode: links
     exclude_selectors: ["header", "footer", "nav"]
+    dedupe: switzerland
 
   - name: Switzerland - RSI Eurovision page
     label: 🇨🇭 rsi.ch - Eurovision page
@@ -944,6 +999,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'div.p-section.section-container > section.s-section.section-margin'
+    dedupe: switzerland
 
   - name: Ukraine - Corp Suspilne News
     label: 🇺🇦 corp.suspilne.media - News
@@ -994,6 +1050,8 @@ watchers:
     url: https://rtsh.al/?s=fest&feed=rss2
     enabled: true
     keywords: ["=fest", "festival+kenges"]
+    thumbnails: true
+    dedupe: albania
 
   - name: Armenia - Hraparak RSS
     label: 🇦🇲 hraparak.am - RSS
@@ -1001,6 +1059,7 @@ watchers:
     url: https://hraparak.am/rss-feeds
     enabled: true
     keywords: ["Եվրատեսիլ"]
+    thumbnails: true
   
   - name: Australia - TV Tonight RSS
     label: 🇦🇺 tvtonight.com.au - Eurovision RSS
@@ -1008,6 +1067,7 @@ watchers:
     url: https://tvtonight.com.au/category/eurovision/feed
     enabled: true
     translate: false
+    thumbnails: true
 
   - name: Austria - Kleine Zeitung RSS
     label: 🇦🇹 kleinezeitung.at - Kultur RSS
@@ -1015,6 +1075,7 @@ watchers:
     url: https://www.kleinezeitung.at/rss/rubriken/kultur
     enabled: true
     keywords: ["=esc", "esc2", "song contest", "eurovision"]
+    thumbnails: true
 
   - name: Austria - ORF RSS
     label: 🇦🇹 orf.at - News RSS
@@ -1022,6 +1083,7 @@ watchers:
     url: https://rss.orf.at/news.xml
     enabled: true
     keywords: ["=esc", "esc2", "song contest", "eurovision"]
+    thumbnails: true
 
   - name: Austria - ORF Ö3 RSS
     label: 🇦🇹 orf.at - Ö3 RSS
@@ -1029,6 +1091,7 @@ watchers:
     url: https://rss.orf.at/oe3.xml
     enabled: true
     keywords: ["=esc", "esc2", "song contest", "eurovision"]
+    thumbnails: true
 
   - name: Belgium - HLN RSS
     label: 🇧🇪 hln.be - RSS
@@ -1036,6 +1099,7 @@ watchers:
     url: https://www.hln.be/home/rss.xml
     enabled: true
     keywords: ["songfestival", "eurovision", "eurovisie"]
+    thumbnails: true
 
   - name: Belgium - VRT Communicatie RSS
     label: 🇧🇪 communicatie.vrt.be - Press Release
@@ -1043,6 +1107,16 @@ watchers:
     url: https://communicatie.vrt.be/feed
     enabled: true
     keywords: ["songfestival", "eurosong"]
+    thumbnails: true
+
+  - name: Croatia - HRT Magazin RSS
+    label: 🇭🇷 hrt.hr - HRT Magazin RSS
+    type: rss
+    url: https://feed.hrt.hr/magazin/page.xml
+    enabled: true
+    keywords: ["doru", "dora", "eurosong", "eurovision"]
+    thumbnails: true
+    dedupe: croatia
 
   - name: Denmark - DR News RSS
     label: 🇩🇰 dr.dk - News RSS
@@ -1050,6 +1124,8 @@ watchers:
     url: https://www.dr.dk/nyheder/service/feeds/senestenyt
     enabled: true
     keywords: ["grand prix", "eurovision"]
+    thumbnails: true
+    dedupe: denmark
 
   - name: EBU - Latest News RSS
     label: 🌐 ebu.ch - Latest News RSS
@@ -1058,18 +1134,21 @@ watchers:
     enabled: true
     keywords: ["=esc", "eurovision"]
     translate: false
+    thumbnails: true
 
   - name: Finland - Yle UMK RSS
     label: 🇫🇮 yle.fi - UMK RSS
     type: rss
     url: https://yle.fi/rss/t/18-200201/fi
     enabled: true
+    thumbnails: true
 
   - name: France - Le Parisien Eurovision RSS
     label: 🇫🇷 leparisien.fr - Eurovision RSS
     type: rss
     url: https://feeds.leparisien.fr/leparisien/rss/culture-loisirs/musique/eurovision
     enabled: true
+    thumbnails: true
 
   - name: Hungary - Telex RSS
     label: 🇭🇺 telex.hu - Eurovision RSS
@@ -1077,18 +1156,23 @@ watchers:
     url: https://telex.hu/rss
     enabled: false  # 403
     keywords: ["eurovizio"]
+    thumbnails: true
 
   - name: Iceland - Eurovision RSS
     label: 🇮🇸 ruv.is - Eurovision Tag RSS
     type: rss
     url: https://www.ruv.is/rss/tag/eurovision
     enabled: true
+    thumbnails: true
+    dedupe: iceland
 
   - name: Iceland - Söngvakeppnin RSS
     label: 🇮🇸 ruv.is - Söngvakeppnin Tag RSS
     type: rss
     url: https://www.ruv.is/rss/tag/songvakeppnin
     enabled: true
+    thumbnails: true
+    dedupe: iceland
 
   - name: Ireland - RTÉ Press Release RSS
     label: 🇮🇪 about.rte.ie - Press Release
@@ -1097,13 +1181,16 @@ watchers:
     enabled: false  # 403 block
     translate: false
     keywords: ["eurovision", "eurosong"]
+    thumbnails: true
 
   - name: Italy - Rai Ufficio Stampa RSS
     label: 🇮🇹 rai.it - Ufficio Stampa RSS
     type: rss
     url: https://www.rai.it/ufficiostampa/articoli/Rss/ContentSet-72310039-52ec-4571-bc36-2d4c73fd7d1a.xml
     enabled: true
-    keywords: ["=esc", "eurovision"]
+    keywords: ["=esc", "eurovision", "sanremo"]
+    thumbnails: true
+    dedupe: italy
 
   - name: Latvia - Culture RSS
     label: 🇱🇻 lsm.lv - Kultura RSS
@@ -1111,6 +1198,7 @@ watchers:
     url: https://www.lsm.lv/rss/?lang=lv&catid=67
     enabled: true
     keywords: ["supernova", "eirovizi", "eirovīzi", "eurovisi"]
+    thumbnails: true
 
   - name: Lithuania - Eurovision RSS
     label: 🇱🇹 lrt.lt - Eurovision RSS
@@ -1118,24 +1206,29 @@ watchers:
     url: https://www.lrt.lt/?rss
     enabled: true
     keywords: ["eurovizij", "eurovision"]
+    thumbnails: true
+    dedupe: lithuania
 
   - name: Malta - TVMNews Eurovision RSS
     label: 🇲🇹 tvmnews.mt - Eurovision RSS
     type: rss
     url: https://tvmnews.mt/ahbarijiet_category/eurovision/feed/
     enabled: true
+    thumbnails: true
 
   - name: Montenegro - Eurosong RSS
     label: 🇲🇪 rtcg.me - Eurosong RSS
     type: rss
     url: https://rtcg.me/magazin/eurosong/rss.html
     enabled: true
+    thumbnails: true
 
   - name: Portugal - FdC Feed
     label: 🇵🇹 media.rtp.pt - FdC Feed
     type: rss
     url: https://media.rtp.pt/festivaldacancao/artigos/feed/
     enabled: true
+    thumbnails: true
 
   - name: San Marino - SMRTV Feed
     label: 🇸🇲 sanmarinortv.sm - RSS
@@ -1143,18 +1236,21 @@ watchers:
     url: https://www.sanmarinortv.sm/rss.xml
     enabled: true
     keywords: ["eurovision", "san marino song", "song contest"]
+    thumbnails: true
 
   - name: Sweden - Expressen Melodifestivalen RSS
     label: 🇸🇪 expressen.se - Melodifestivalen RSS
     type: rss
     url: https://feeds.expressen.se/noje/melodifestivalen
     enabled: true
+    thumbnails: true
 
   - name: Sweden - Aftonbladet Melodifestivalen RSS
     label: 🇸🇪 aftonbladet.se - Melodifestivalen RSS
     type: rss
     url: https://rss.aftonbladet.se/rss2/small/pages/sections/nojesbladet/melodifestivalen
     enabled: true
+    thumbnails: true
 
   - name: Sweden - SVT Kultur RSS
     label: 🇸🇪 svt.se - Kultur RSS
@@ -1162,6 +1258,7 @@ watchers:
     url: https://www.svt.se/kultur/rss.xml
     enabled: true
     keywords: ["melodifestivalen", "melfest", "eurovision"]
+    thumbnails: true
 
   - name: Switzerland - SRF Kultur RSS
     label: 🇨🇭 srf.ch - Kultur RSS
@@ -1169,12 +1266,16 @@ watchers:
     url: https://www.srf.ch/kultur/bnf/rss/8738
     enabled: true
     keywords: ["eurovision", "song contest", "=esc"]
+    thumbnails: true
+    dedupe: switzerland
 
   - name: Switzerland - RTS Eurovision RSS
     label: 🇨🇭 rts.ch - Eurovision RSS
     type: rss
     url: https://www.rts.ch/dossiers/eurosong/?format=rss/news
     enabled: true
+    thumbnails: true
+    dedupe: switzerland
 
   - name: Switzerland - RTS Culture RSS
     label: 🇨🇭 rts.ch - Culture RSS
@@ -1182,6 +1283,8 @@ watchers:
     url: https://www.rts.ch/info/culture/?format=rss/news
     enabled: true
     keywords: ["eurovision", "eurosong"]
+    thumbnails: true
+    dedupe: switzerland
 
   - name: Switzerland - RSI Musica RSS
     label: 🇨🇭 rsi.ch - Musica RSS
@@ -1189,6 +1292,8 @@ watchers:
     url: https://www.rsi.ch/cultura/musica/?f=rss
     enabled: true
     keywords: ["eurovision", "eurosong"]
+    thumbnails: true
+    dedupe: switzerland
 
   - name: Switzerland - Blick RSS
     label: 🇨🇭 blick.ch - Eurovision RSS
@@ -1196,6 +1301,7 @@ watchers:
     url: https://www.blick.ch/people-tv/tv/rss.xml
     enabled: true
     keywords: ["=esc", "eurovision", "song contest"]
+    thumbnails: true
 
   - name: Ukraine - Corp Suspilne Feed
     label: 🇺🇦 corp.suspilne.media - RSS
@@ -1204,3 +1310,4 @@ watchers:
     enabled: false    # 403 error
     pages: 6
     keywords: ["eurovision", "Нацвідбору", "Євробаче"]
+    thumbnails: true
