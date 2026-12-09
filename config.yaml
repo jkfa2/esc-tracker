@@ -444,6 +444,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'div.sectionContainer-wrapper.oc-l-sectionContainer-withRightRail'
+    dedupe: canada
 
   - name: Croatia - Dora
     label: 🇭🇷 hrt.hr - Dora
@@ -1100,6 +1101,15 @@ watchers:
     enabled: true
     keywords: ["songfestival", "eurosong"]
     thumbnails: true
+
+  - name: Canada - CBC Top Stories RSS
+    label: 🇨🇦 cbc.ca - Top Stories RSS
+    type: rss
+    url: https://www.cbc.ca/webfeed/rss/rss-topstories
+    enabled: true
+    keywords: ["eurovision"]
+    thumbnails: true
+    dedupe: canada
 
   - name: Croatia - HRT Magazin RSS
     label: 🇭🇷 hrt.hr - HRT Magazin RSS
