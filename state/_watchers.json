@@ -813,6 +813,13 @@
 "mode": "",
 "enabled": true
 },
+"Canada - CBC Top Stories RSS": {
+"label": "🇨🇦 cbc.ca - Top Stories RSS",
+"url": "https://www.cbc.ca/webfeed/rss/rss-topstories",
+"type": "rss",
+"mode": "",
+"enabled": true
+},
 "Croatia - HRT Magazin RSS": {
 "label": "🇭🇷 hrt.hr - HRT Magazin RSS",
 "url": "https://feed.hrt.hr/magazin/page.xml",
