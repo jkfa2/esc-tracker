@@ -403,6 +403,9 @@ class Ctx:
         host = urlparse(url).netloc.lower()
         n = self._meta_fetches.get(w["name"], 0)
         if host in self._meta_bad or host in self.dead_hosts or n >= int(w.get("thumbnails_max", 5)):
+            why = ("limit of thumbnails_max pages per run reached" if n >= int(w.get("thumbnails_max", 5))
+                   else "this site failed earlier in this run")
+            log(f"    (picture lookup skipped for {url[:70]}: {why})")
             return {}
         self._meta_fetches[w["name"]] = n + 1
         meta: dict = {}
@@ -420,6 +423,9 @@ class Ctx:
             meta["image"] = _abs_image(tag("og:image:secure_url", "og:image", "twitter:image", "twitter:image:src"), url)
             meta["title"] = clean(tag("og:title", "twitter:title") or (soup.title.get_text() if soup.title else ""), 250)
             meta["description"] = clean(tag("og:description", "description", "twitter:description"), 600)
+            if not meta["image"]:
+                log(f"    (article page opened, but it has no og:image: {url[:80]}; "
+                    f"page title: {meta['title'][:60] or 'none'})")
         except Exception as e:  # a missing picture must never break a watcher
             log(f"    (no picture: {url[:80]}: {short_error(e)[0]})")
             if not (isinstance(e, requests.HTTPError) and e.response is not None and e.response.status_code in (404, 410)):
@@ -999,9 +1005,10 @@ def check_rss(w: dict, prev: dict | None, ctx: Ctx):
             body += f"\n_{e['published']}_"
         image = None
         if pics:  # the item's own picture from the feed; if the feed has none, the article page's og:image
-            image = rss_image(e, e.get("link") or w["url"])
+            image, where = rss_image(e, e.get("link") or w["url"]), "feed"
             if not image and e.get("link"):
-                image = ctx.page_meta(w, e["link"]).get("image")
+                image, where = ctx.page_meta(w, e["link"]).get("image"), "article page"
+            log(f"    🖼 {clean(e.get('title'), 50)}: " + (f"picture from {where}: {image}" if image else "no picture found"))
         notes.append(Note(clean(e.get("title"), 250) or "(untitled)", body.strip(), e.get("link"), image=image))
     if len(new_ids) > max_n:
         notes.append(Note(f"… and {len(new_ids) - max_n} more new items", "", w["url"]))
