@@ -257,6 +257,19 @@ the usual list message.
 A message holds one thumbnail, so with several new pictures you see the first one. If the picture can't be found
 the message is sent without it.
 
+**Sites whose pictures Discord can't load (`thumbnails: upload`):** some sites block Discord's picture loader, so
+the message shows no picture even though the address is right. With `thumbnails: upload` the monitor downloads the picture
+itself and attaches it to the Discord message, so Discord no longer has to fetch it from the site. Everything else works the
+same (small picture in the message, click to enlarge).
+
+- Nothing is stored in the repository or in `state/`: the picture lives only in the Discord message.
+- Pictures over 5 MB are not uploaded (change it with `upload_max_mb: 8` on the watcher); the message then falls back to the
+  normal picture link.
+- If the download fails (the site blocks this server too, or it is not a jpg/png/gif/webp), the message falls back to the
+  normal picture link and the log shows one line saying so. Other pictures from a host that blocks us are not tried again during that run.
+- Uploading adds one small download per picture and only happens for messages that are really sent.
+- Can also be used under `defaults:`, but it is best kept for the sites that need it.
+
 ---
 
 ## Translating headlines (`translate`)
@@ -299,9 +312,15 @@ The other one stays silent, and still catches it if the first one misses it.
 
 - Articles count as the same when the address matches (`http`/`https`, `www.`, a trailing `/` and tracking parameters like
   `utm_source` are ignored) or when the headline is the same (letters, accents and case are ignored; headlines shorter than
-  15 characters are too general to compare).
+  15 characters are too general to compare). Only the first 60 characters of a headline count, so a headline one source cuts
+  short still matches.
+- The same article on another sub-domain of the same site counts as the same too: `festivali.rtsh.al/<article>` and
+  `rtsh.al/<article>` are one article. This only applies to long article addresses (last part of the address at least 20
+  characters) on the same main domain, so short pages like `/news` are never mixed up, and different sites never match
+  on their address.
 - It only applies to new items (new feed entries, new links, new posts, new sitemap URLs), not to changed pages or text diffs.
-- Use one name per group. Different groups never affect each other. `dedupe: true` puts a watcher in the group `default`;
+- Use one name per group, and give **all** watchers that can see the same article that name (for example both `rtsh.al` watchers).
+  Different groups never affect each other. `dedupe: true` puts a watcher in the group `default`;
   under `defaults:` it applies to every watcher.
 - It is remembered in `state/_announced.json` for 60 days. The log says how many duplicates were skipped.
 

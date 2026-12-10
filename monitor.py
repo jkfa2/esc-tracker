@@ -77,6 +77,7 @@ class Note:
     url: str | None = None
     color: int | None = None
     image: str | None = None  # small thumbnail shown in the message (click to enlarge)
+    image_file: tuple[bytes, str] | None = None  # (data, content type): picture uploaded with the message (thumbnails: upload)
 
 
 def label(w: dict) -> str:
@@ -235,15 +236,49 @@ def canon_url(url: str | None) -> str:
 
 def title_key(title: str | None) -> str:
     """Normalised headline, so the same headline from an RSS feed and from a page matches. Short titles
-    ('News', 'Eurovision') are too general to compare, so they give no key."""
+    ('News', 'Eurovision') are too general to compare, so they give no key. Only the first 60 characters
+    count, because one source may cut a long headline shorter than another."""
     t = re.sub(r"[^a-z0-9]+", " ", norm(title or "")).strip()
-    return t if len(t) >= 15 else ""
+    return t[:60].strip() if len(t) >= 15 else ""
+
+
+_SECOND_LEVEL = {"co", "com", "org", "net", "gov", "ac", "edu", "or", "ne"}
+
+
+def site_domain(host: str) -> str:
+    """The main domain of a host: 'festivali.rtsh.al' and 'www.rtsh.al' both give 'rtsh.al';
+    'news.bbc.co.uk' gives 'bbc.co.uk'."""
+    parts = [p for p in host.lower().split(":")[0].split(".") if p]
+    if len(parts) <= 2:
+        return ".".join(parts)
+    if len(parts[-1]) == 2 and parts[-2] in _SECOND_LEVEL:
+        return ".".join(parts[-3:])
+    return ".".join(parts[-2:])
+
+
+def site_path_key(url: str | None) -> str:
+    """Same article on another sub-domain of the same site (festivali.rtsh.al/<slug> and rtsh.al/<slug>):
+    main domain + path, but only for a long, specific article address (last part at least 20 characters).
+    Short paths like /news or /eurovision are never treated as the same article."""
+    if not url:
+        return ""
+    try:
+        u = urlparse(url.strip())
+    except ValueError:
+        return ""
+    path = re.sub(r"/amp/?$", "", u.path).rstrip("/").lower()
+    slug = path.rsplit("/", 1)[-1]
+    if len(slug) < 20 or not u.netloc:
+        return ""
+    return f"{site_domain(u.netloc)}{path}"
 
 
 def dedupe_keys(url: str | None, title: str | None) -> list[str]:
     keys = []
     if canon_url(url):
         keys.append("u:" + canon_url(url))
+    if site_path_key(url):
+        keys.append("s:" + site_path_key(url))
     if title_key(title):
         keys.append("t:" + title_key(title))
     return keys
@@ -338,6 +373,7 @@ class Ctx:
         self._meta: dict[str, dict] = {}                       # article url -> {image, title, description} (this run)
         self._meta_bad: set[str] = set()                       # hosts whose article pages failed in this run
         self._meta_fetches: dict[str, int] = {}                # watcher -> article pages opened in this run
+        self._img_bad: set[str] = set()                        # hosts whose pictures could not be downloaded in this run
 
     # ---- dedupe: the same article from two sources is announced once ---------------------------------
     def _dedupe_group(self, w: dict) -> str | None:
@@ -395,6 +431,48 @@ class Ctx:
     def thumbs_on(self, w: dict) -> bool:
         return bool(w.get("thumbnails", self.defaults.get("thumbnails", False)))
 
+    def thumbs_upload(self, w: dict) -> bool:
+        """thumbnails: upload -> the monitor downloads the picture and attaches it to the Discord message."""
+        return str(w.get("thumbnails", self.defaults.get("thumbnails", ""))).strip().lower() == "upload"
+
+    def attach_image(self, w: dict, n: Note) -> None:
+        """Download the picture of a notification so it can be uploaded with the message. On any problem the
+        notification keeps the picture's address (Discord then tries to load it itself)."""
+        if not n.image or n.image_file:
+            return
+        host = urlparse(n.image).netloc.lower()
+        if host in self._img_bad:
+            return
+        limit = int(float(w.get("upload_max_mb", 5)) * 1_000_000)
+        try:
+            site = urlparse(w["url"])
+            headers = {"Accept": "image/avif,image/webp,image/*,*/*;q=0.8", "Referer": f"{site.scheme}://{site.netloc}/"}
+            headers.update(w.get("headers", {}))
+            if w.get("user_agent"):
+                headers["User-Agent"] = w["user_agent"]
+            with self.session.get(n.image, headers=headers, timeout=min(20, self.timeout), stream=True) as r:
+                r.raise_for_status()
+                ctype = r.headers.get("content-type", "").split(";")[0].strip().lower()
+                if ctype in ("", "application/octet-stream", "binary/octet-stream"):  # server did not say: go by the extension
+                    ext = urlparse(n.image).path.rsplit(".", 1)[-1].lower()
+                    ctype = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "gif": "image/gif",
+                             "webp": "image/webp"}.get(ext, ctype)
+                if ctype not in THUMB_TYPES:
+                    raise ValueError(f"not a usable picture ({ctype or 'unknown type'})")
+                if int(r.headers.get("content-length") or 0) > limit:
+                    raise ValueError(f"picture is larger than {limit // 1_000_000} MB")
+                data = b""
+                for chunk in r.iter_content(65536):
+                    data += chunk
+                    if len(data) > limit:
+                        raise ValueError(f"picture is larger than {limit // 1_000_000} MB")
+            n.image_file = (data, ctype)
+        except Exception as e:  # never let a picture break a watcher
+            log(f"    (picture not uploaded, its link is used instead: {n.image[:70]}: {short_error(e)[0]})")
+            if isinstance(e, requests.RequestException) and not (
+                    isinstance(e, requests.HTTPError) and e.response is not None and e.response.status_code in (404, 410)):
+                self._img_bad.add(host)  # host blocks or cannot be reached: do not try its other pictures this run
+
     def page_meta(self, w: dict, url: str) -> dict:
         """{'image', 'title', 'description'} of an article page (og: tags). {} when the page can't be read or after
         too many page loads for this watcher in one run (thumbnails_max, default 5). Never raises."""
@@ -403,9 +481,6 @@ class Ctx:
         host = urlparse(url).netloc.lower()
         n = self._meta_fetches.get(w["name"], 0)
         if host in self._meta_bad or host in self.dead_hosts or n >= int(w.get("thumbnails_max", 5)):
-            why = ("limit of thumbnails_max pages per run reached" if n >= int(w.get("thumbnails_max", 5))
-                   else "this site failed earlier in this run")
-            log(f"    (picture lookup skipped for {url[:70]}: {why})")
             return {}
         self._meta_fetches[w["name"]] = n + 1
         meta: dict = {}
@@ -423,9 +498,6 @@ class Ctx:
             meta["image"] = _abs_image(tag("og:image:secure_url", "og:image", "twitter:image", "twitter:image:src"), url)
             meta["title"] = clean(tag("og:title", "twitter:title") or (soup.title.get_text() if soup.title else ""), 250)
             meta["description"] = clean(tag("og:description", "description", "twitter:description"), 600)
-            if not meta["image"]:
-                log(f"    (article page opened, but it has no og:image: {url[:80]}; "
-                    f"page title: {meta['title'][:60] or 'none'})")
         except Exception as e:  # a missing picture must never break a watcher
             log(f"    (no picture: {url[:80]}: {short_error(e)[0]})")
             if not (isinstance(e, requests.HTTPError) and e.response is not None and e.response.status_code in (404, 410)):
@@ -1005,10 +1077,9 @@ def check_rss(w: dict, prev: dict | None, ctx: Ctx):
             body += f"\n_{e['published']}_"
         image = None
         if pics:  # the item's own picture from the feed; if the feed has none, the article page's og:image
-            image, where = rss_image(e, e.get("link") or w["url"]), "feed"
+            image = rss_image(e, e.get("link") or w["url"])
             if not image and e.get("link"):
-                image, where = ctx.page_meta(w, e["link"]).get("image"), "article page"
-            log(f"    🖼 {clean(e.get('title'), 50)}: " + (f"picture from {where}: {image}" if image else "no picture found"))
+                image = ctx.page_meta(w, e["link"]).get("image")
         notes.append(Note(clean(e.get("title"), 250) or "(untitled)", body.strip(), e.get("link"), image=image))
     if len(new_ids) > max_n:
         notes.append(Note(f"… and {len(new_ids) - max_n} more new items", "", w["url"]))
@@ -1421,8 +1492,13 @@ def fit(body: str, limit: int = 3900) -> str:
     return body
 
 
+_IMG_EXT_OF = {"image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp"}
+MAX_UPLOAD_PER_MESSAGE = 8_000_000  # bytes of pictures attached to one Discord message
+
+
 def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> None:
-    embeds = []
+    items = []  # (embed, size, (filename, data, content type) or None, picture address)
+    n_files = 0
     for n in notes:
         e = {
             "author": {"name": source[:256]},
@@ -1433,27 +1509,55 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
         }
         if n.url:
             e["url"] = n.url
-        if n.image:
+        f = None
+        if n.image_file:  # the picture travels with the message, Discord does not have to fetch it
+            n_files += 1
+            data, ctype = n.image_file
+            f = (f"picture{n_files}.{_IMG_EXT_OF.get(ctype, 'jpg')}", data, ctype)
+            e["thumbnail"] = {"url": f"attachment://{f[0]}"}
+        elif n.image:
             e["thumbnail"] = {"url": n.image}
-        embeds.append(e)
+        items.append((e, len(e["title"]) + len(e["description"]) + len(e["author"]["name"]), f, n.image))
     # Discord allows max 10 embeds and ~6000 characters in total per message
-    batches, cur, size = [], [], 0
-    for e in embeds:
-        s = len(e["title"]) + len(e["description"]) + len(e["author"]["name"])
-        if cur and (len(cur) >= 10 or size + s > 5500):
+    batches, cur, size, fbytes = [], [], 0, 0
+    for it in items:
+        fb = len(it[2][1]) if it[2] else 0
+        if cur and (len(cur) >= 10 or size + it[1] > 5500 or fbytes + fb > MAX_UPLOAD_PER_MESSAGE):
             batches.append(cur)
-            cur, size = [], 0
-        cur.append(e)
-        size += s
+            cur, size, fbytes = [], 0, 0
+        cur.append(it)
+        size += it[1]
+        fbytes += fb
     if cur:
         batches.append(cur)
+
+    def post(batch: list, with_files: bool) -> requests.Response:
+        embeds = []
+        for e, _, f, url in batch:
+            e = dict(e)
+            if f and not with_files:  # fall back to the picture's own address
+                e.pop("thumbnail", None)
+                if url:
+                    e["thumbnail"] = {"url": url}
+            embeds.append(e)
+        payload = {"embeds": embeds, "username": BOT["username"], "avatar_url": BOT["avatar_url"],
+                   "allowed_mentions": {"parse": []}}
+        files = [it[2] for it in batch if it[2]] if with_files else []
+        if files:
+            return requests.post(webhook, data={"payload_json": json.dumps(payload)},
+                                 files={f"files[{i}]": f for i, f in enumerate(files)}, timeout=60)
+        return requests.post(webhook, json=payload, timeout=20)
+
     for batch in batches:
+        with_files = any(it[2] for it in batch)
         for _ in range(4):
-            r = requests.post(webhook, json={"embeds": batch, "username": BOT["username"],
-                                             "avatar_url": BOT["avatar_url"],
-                                             "allowed_mentions": {"parse": []}}, timeout=20)
+            r = post(batch, with_files)
             if r.status_code == 429:
                 time.sleep(float(r.json().get("retry_after", 2)) + 0.5)
+                continue
+            if with_files and r.status_code in (400, 413):  # refused with the pictures attached: send without them
+                log(f"    (Discord refused the attached pictures: HTTP {r.status_code}; sent with picture links instead)")
+                with_files = False
                 continue
             r.raise_for_status()
             break
@@ -1571,6 +1675,9 @@ def run_watcher(w: dict, ctx: Ctx, dry_run: bool) -> None:
     else:
         log(f"  · {name}: no changes")
     try:
+        if notes and not dry_run and ctx.thumbs_upload(w):
+            for n in notes:
+                ctx.attach_image(w, n)
         deliver(w, notes, dry_run)
     except Exception as e:
         ctx._pending = []
