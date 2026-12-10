@@ -180,7 +180,7 @@ watchers:
     enabled: true
     cache_bust: true
     translate: false
-    thumbnails: true
+    thumbnails: upload
     dedupe: malta
 
   - name: Malta - WP Posts
@@ -191,7 +191,7 @@ watchers:
     cache_bust: true
     translate: false
     diff: true
-    thumbnails: true
+    thumbnails: upload
     dedupe: malta
 
   - name: Malta - WP Pages
@@ -202,7 +202,7 @@ watchers:
     cache_bust: true
     translate: false
     diff: true
-    thumbnails: true
+    thumbnails: upload
     dedupe: malta
 
   - name: Romania - WP Media
