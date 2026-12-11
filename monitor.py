@@ -29,7 +29,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
+from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlparse, urlunparse
 
 import feedparser
 import requests
@@ -931,10 +931,14 @@ def check_wp(w: dict, prev: dict | None, ctx: Ctx):
                 continue
             t = it.get("title")
             t = t.get("rendered") if isinstance(t, dict) else t
+            media_file = it.get("source_url") if it.get("mime_type") else None  # media item: the file itself
+            # a media item's own 'link' is an attachment page that many sites switch off (404): link the file instead,
+            # and when the item has no title show the file name instead of its numeric slug
             cur[str(it["id"])] = {
                 "modified": it.get("modified_gmt") or it.get("modified"),
-                "link": it.get("link") or it.get("source_url"),
-                "title": clean(t, 100) or it.get("slug") or "",
+                "link": media_file or it.get("link") or it.get("source_url"),
+                "title": clean(t, 100) or (clean(unquote(urlparse(media_file).path.rsplit("/", 1)[-1]), 100) if media_file else "")
+                         or it.get("slug") or "",
             }
             if thumbs_on:
                 tu = wp_thumb(it)

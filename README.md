@@ -253,7 +253,7 @@ title, the picture, the description and the translation (if `translate` is on). 
 
 **WordPress:**
 
-- **Media watcher** (`/wp-json/wp/v2/media`): the first new picture (jpg, png, gif or webp), in its full original size. Only a file
+- **Media watcher** (`/wp-json/wp/v2/media`): new items link to the file itself (not to the item's own page, which many sites switch off) and show the file name when the item has no title. For pictures: the first new picture (jpg, png, gif or webp), in its full original size. Only a file
   over 8 MB gets a smaller version (large, then medium), because Discord stops showing pictures above about 10 MB.
   PDFs, video and SVG get no picture.
 - **Posts and pages**: the featured image of the first new item that has one (one extra small request per item, at most 3
