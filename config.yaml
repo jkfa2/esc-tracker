@@ -985,6 +985,26 @@ watchers:
     notify_title_changes: true
     thumbnails: true
 
+  - name: Serbia - Eurovision 2027 tag
+    label: 🇷🇸 rts.rs - Eurovision 2027 tag
+    type: page
+    url: https://www.rts.rs/lat/pretraga/tagStories.html?tagId=128754&tag=pesma-evrovizije-2027
+    enabled: true
+    mode: links
+    selector: '#content > div:nth-child(2)'
+    notify_title_changes: true
+    thumbnails: true
+
+  - name: Serbia - PzE 2027 tag
+    label: 🇷🇸 rts.rs - PzE 2027 tag
+    type: page
+    url: https://www.rts.rs/lat/pretraga/tagStories.html?tagId=140395&tag=pesma-za-evroviziju-2027
+    enabled: true
+    mode: links
+    selector: '#content > div:nth-child(2)'
+    notify_title_changes: true
+    thumbnails: true
+
   - name: Serbia - RTS Pesma Evrovizije page
     label: 🇷🇸 rts.rs - Pesma Evrovizije page
     type: page
