@@ -1290,14 +1290,29 @@ def check_page(w: dict, prev: dict | None, ctx: Ctx):
         if prev is None:
             return state, []
         new = {u: t for u, t in new.items() if ctx.fresh(w, u, t)}  # not announced yet by another source
+        # opt-in pictures: a new link whose page has a picture gets its own message (title, picture, description)
+        rich_notes: list[Note] = []
+        if ctx.thumbs_on(w):
+            for u, t in list(new.items()):
+                if len(rich_notes) >= int(w.get("thumbnails_max", 5)):
+                    break
+                m = ctx.page_meta(w, u)  # opens the page; at most `thumbnails_max` (default 5) per run
+                if not m.get("image"):
+                    continue
+                title = t or m.get("title") or u
+                tr = ctx.tr(w, title)
+                desc = cut(m.get("description"), 300)
+                body = (f"🌐 **{clean(tr, 220).replace('*', '')}**" + ("\n\n" if desc else "") if tr else "") + desc
+                rich_notes.append(Note(clean(title, 250), body.strip(), u, image=m["image"]))
+                del new[u]
         if not (new or changed):
-            return state, []
+            return state, rich_notes
         lines = bullets("🆕", [md_link(t or u, u) + (ctx.tline(w, t) if i < 20 else "")
                                for i, (u, t) in enumerate(new.items())], 20)
         lines += bullets("✏️", [_title_change(o, n, u) + (ctx.tline(w, n) if i < 10 else "")
                                 for i, (u, (o, n)) in enumerate(changed.items())], 10)
         parts = ([f"{len(new)} new link(s)"] if new else []) + ([f"{len(changed)} title change(s)"] if changed else [])
-        return state, [Note(", ".join(parts), "\n".join(lines), w["url"])]
+        return state, [Note(", ".join(parts), "\n".join(lines), w["url"])] + rich_notes
 
     digest = hashlib.sha256(cur.encode()).hexdigest()
     state = {"hash": digest, "text": cur[:MAX_STORED_TEXT]}

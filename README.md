@@ -232,7 +232,7 @@ Other commands: `python monitor.py list`, `python monitor.py run --dry-run` (pri
 ## Pictures in messages (`thumbnails: true`)
 
 Add `thumbnails: true` to a watcher and the message gets a small picture at the top right (click it in Discord to
-enlarge to the full picture). The picture in the message itself is always small, whatever the file size: Discord decides that. It works for WordPress, RSS and sitemap watchers, and it is always the picture that belongs to the article, never
+enlarge to the full picture). The picture in the message itself is always small, whatever the file size: Discord decides that. It works for WordPress, RSS, sitemap and `mode: links` watchers, and it is always the picture that belongs to the article, never
 a generic image. If no picture can be found, the message is sent without one. `thumbnails_max: 5` is the most article pages
 a watcher opens per run to look for pictures. You can switch it on for everything with `thumbnails: true` under
 `defaults:`, and off for one watcher with `thumbnails: false`.
@@ -245,6 +245,11 @@ its `og:image`, the picture the site itself shows when the article is shared. No
 the page and reads its title, picture and description. A page with a picture gets its own message with that title,
 picture and description (and the translation, if `translate` is on). Pages without a picture, and all the rest, stay in
 the usual list message.
+
+**Page watchers with `mode: links`:** for each new link (the first `thumbnails_max` per run) the monitor opens the article
+and reads its title, picture and description. A link whose page has a picture gets its own message, with the link text as
+title, the picture, the description and the translation (if `translate` is on). Links without a picture stay in the usual
+"N new link(s)" list message. This also works with `thumbnails: upload`.
 
 **WordPress:**
 
