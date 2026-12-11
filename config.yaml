@@ -318,6 +318,7 @@ watchers:
     mode: links
     selector: 'div.Container_wrapper__Tzg3z:nth-of-type(3) > div.container-lg'
     keywords: ["eurovisi", "eurovísí"]
+    thumbnails: true
   
   - name: Armenia - Eurovision News
     label: 🇦🇲 eurovision.am - News page
@@ -326,6 +327,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'div.xl\:max-w-6xl'
+    thumbnails: true
 
   - name: Armenia - Terms and Conditions (EN)
     label: 🇦🇲 eurovision.am - Terms and Conditions EN (PDF)
@@ -375,6 +377,7 @@ watchers:
     selector: "ul.PaginatedCollection-module__JAL4OG__cardList"
     keywords: ["eurovision"]
     translate: false
+    thumbnails: true
 
   - name: Australia - TV Tonight - Eurovision
     label: 🇦🇺 tvtonight.com.au - Eurovision
@@ -384,6 +387,7 @@ watchers:
     mode: links
     selector: "#post_archive > div.elementor-widget-container > div.ecs-posts.elementor-posts-container"
     translate: false
+    thumbnails: true
 
   - name: Austria - Song Contest page
     label: 🇦🇹 songcontest.orf.at - Storys
@@ -392,6 +396,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'ul.story-grid'
+    thumbnails: true
 
   - name: Azerbaijan - Eurovision page
     label: 🇦🇿 itv.az - Eurovision
@@ -409,6 +414,7 @@ watchers:
     mode: links
     selector: "ul.flex.flex-col"
     notify_title_changes: false
+    thumbnails: true
 
   - name: Belgium - RTBF Concours Eurovision
     label: 🇧🇪 rtbf.be - Eurovision News
@@ -418,6 +424,7 @@ watchers:
     mode: links
     selector: 'section.box-border.flex'
     notify_title_changes: true
+    thumbnails: true
 
   - name: Bulgaria - BNT Eurovision News
     label: 🇧🇬 bnt.bg - Евровизия News
@@ -428,6 +435,7 @@ watchers:
     selector: "div.more-top-news.d-flex"
     notify_title_changes: true
     dedupe: bulgaria
+    thumbnails: true
 
   - name: Bulgaria - BNT Eurovision Regulations
     label: 🇧🇬 bnt.bg - Евровизия Regulations
@@ -445,6 +453,7 @@ watchers:
     mode: links
     selector: 'div.sectionContainer-wrapper.oc-l-sectionContainer-withRightRail'
     dedupe: canada
+    thumbnails: true
 
   - name: Croatia - Dora
     label: 🇭🇷 hrt.hr - Dora
@@ -454,6 +463,7 @@ watchers:
     mode: links
     selector: 'div.lg\:-mx-4 > div.flex.flex-col'
     dedupe: croatia
+    thumbnails: true
 
   - name: Croatia - Eurosong
     label: 🇭🇷 hrt.hr - Eurosong
@@ -463,6 +473,7 @@ watchers:
     mode: links
     selector: 'div.lg\:-mx-4 > div.flex.flex-col'
     dedupe: croatia
+    thumbnails: true
 
   - name: Croatia - Regulations
     label: 🇭🇷 hrt.hr - Regulations
@@ -481,6 +492,7 @@ watchers:
     mode: links
     selector: 'section.decisions-listings'
     keywords: ["eurovision"]
+    thumbnails: true
 
   - name: Czechia - Eurovision page
     label: 🇨🇿 ceskatelevize.cz - Eurovision page
@@ -490,6 +502,7 @@ watchers:
     mode: links
     selector: 'nav.v_11zkl4k1'
     selector_exclude: ["header.ctg.ctg-header"]
+    thumbnails: true
 
   - name: Denmark - DMGP Submissions Form
     label: 🇩🇰 dr.dk - DMGP Submissions Form
@@ -506,6 +519,7 @@ watchers:
     mode: links
     keywords: ["grand prix", "eurovision"]
     dedupe: denmark
+    thumbnails: true
 
   - name: Denmark - DR Presse
     label: 🇩🇰 dr.dk - Presse
@@ -516,6 +530,7 @@ watchers:
     selector: 'div.hydra-site-front-page-content > div.dre-container.dre-container--margin-bottom'
     keywords: ["grand prix", "eurovision"]
     dedupe: denmark
+    thumbnails: true
 
   - name: Denmark - Ekstrabladet
     label: 🇩🇰 ekstrabladet.dk - Event & Kultur
@@ -525,6 +540,7 @@ watchers:
     mode: links
     selector: 'div.section-list-grid.svelte-1clady2'
     keywords: ["grand prix", "eurovision"]
+    thumbnails: true
 
   - name: EBU - Reference Group
     label: 🌐 ebu.ch - Reference Group
@@ -543,6 +559,7 @@ watchers:
     mode: links
     exclude_selectors: ["header", "footer", "nav"]
     dedupe: estonia
+    thumbnails: true
 
   - name: Estonia - Eurovision page
     label: 🇪🇪 eeter.err.ee - Eurovision
@@ -552,6 +569,7 @@ watchers:
     mode: links
     selector: '#main'
     dedupe: estonia
+    thumbnails: true
 
   - name: Estonia - Eesti Laul submissions page
     label: 🇪🇪 eeter.err.ee - Eesti Laul submissions
@@ -569,6 +587,7 @@ watchers:
     mode: links
     selector: 'section.mt-2.md\:mt-4'
     translate: false
+    thumbnails: true
 
   - name: Eurovision - Press Releases
     label: 🌐 eurovision.com - Press Releases
@@ -578,6 +597,7 @@ watchers:
     mode: links
     selector: 'section.mt-2.md\:mt-4'
     translate: false
+    thumbnails: true
 
   - name: France - Eurovision page
     label: 🇫🇷 france.tv - Eurovision page
@@ -586,6 +606,7 @@ watchers:
     enabled: true
     mode: text
     selector: 'div.zFjCb'
+    thumbnails: true
 
   - name: France - Participate in a Show
     label: 🇫🇷 francetelevisions.fr - Participer à une émission
@@ -594,6 +615,7 @@ watchers:
     enabled: true
     mode: text
     keywords: ["eurovision"]
+    thumbnails: true
 
   - name: Georgia - Eurovision page
     label: 🇬🇪 1tv.ge - Evrovizia Georgia
@@ -602,6 +624,7 @@ watchers:
     enabled: false    # 403
     mode: links
     selector: 'div.lg\:border-r.border-stroke-secondary-2'
+    thumbnails: true
 
   - name: Georgia - Eurovision search
     label: 🇬🇪 1tv.ge - ევროვიზია search
@@ -610,6 +633,7 @@ watchers:
     enabled: false    # 403
     mode: links
     selector: 'div.lg\:border-r.border-stroke-secondary-2'
+    thumbnails: true
 
   - name: Germany - Eurovision page
     label: 🇩🇪 eurovision.de - News
@@ -617,6 +641,7 @@ watchers:
     url: https://www.eurovision.de/news/nachrichten-zum-esc,news-1130.html
     enabled: true
     mode: links
+    thumbnails: true
 
   - name: Greece - ERT Press Eurovision
     label: 🇬🇷 press.ert.gr - Eurovision
@@ -626,6 +651,7 @@ watchers:
     mode: links
     selector: 'div.td-ss-main-content'
     dedupe: greece
+    thumbnails: true
 
   - name: Hungary - Telex Eurovision
     label: 🇭🇺 telex.hu - Eurovision
@@ -634,6 +660,7 @@ watchers:
     enabled: false    # 403, changed to RSS
     mode: links
     selector: 'div.list__group'
+    thumbnails: true
 
   - name: Hungary - MTVA Announcements
     label: 🇭🇺 mtva.hu - Press Release
@@ -643,6 +670,7 @@ watchers:
     mode: links
     selector: '#col-91-1'
     keywords: ["eurovízí", "eurovizi", "eurovision"]
+    thumbnails: true
 
   - name: Iceland - Söngvakeppnin page
     label: 🇮🇸 ruv.is - Söngvakeppnin
@@ -651,6 +679,7 @@ watchers:
     enabled: false  # cant find them
     mode: links
     selector: 'div.w-full.\[\&\>\*\+\*\]\:mt-8'
+    thumbnails: true
 
   - name: Ireland - Eurovision news
     label: 🇮🇪 rte.ie - Eurovision news
@@ -660,6 +689,7 @@ watchers:
     mode: links
     selector: '#main_inner'
     translate: false
+    thumbnails: true
 
   - name: Israel - Kan Eurovision news
     label: 🇮🇱 kan.org.il - Eurovision news
@@ -668,6 +698,7 @@ watchers:
     enabled: false  # 403 block
     mode: links
     selector: 'ul.grid-list.tag-items-container'
+    thumbnails: true
 
   - name: Italy - Sanremo page
     label: 🇮🇹 rai.it - Sanremo
@@ -677,6 +708,7 @@ watchers:
     mode: links
     notify_title_changes: false
     dedupe: italy
+    thumbnails: true
 
   - name: Lithuania - Eurovizija page
     label: 🇱🇹 lrt.lt - Eurovizija page
@@ -686,6 +718,7 @@ watchers:
     mode: text
     exclude_selectors: ["header", "footer", "nav"]
     dedupe: lithuania
+    thumbnails: true
 
   - name: Luxembourg - Homepage (EN)
     label: 🇱🇺 eurovision.rtl.lu - News (EN)
@@ -695,6 +728,7 @@ watchers:
     mode: links
     translate: false
     dedupe: luxembourg
+    thumbnails: true
 
   - name: Luxembourg - Homepage (FR)
     label: 🇱🇺 eurovision.rtl.lu - News (FR)
@@ -703,6 +737,7 @@ watchers:
     enabled: true
     mode: links
     dedupe: luxembourg
+    thumbnails: true
 
   - name: Luxembourg - Homepage (LU)
     label: 🇱🇺 eurovision.rtl.lu - News (LU)
@@ -711,6 +746,7 @@ watchers:
     enabled: true
     mode: links
     dedupe: luxembourg
+    thumbnails: true
 
   - name: Luxembourg - LU Search
     label: 🇱🇺 rtl.lu - Eurovision search (LU)
@@ -720,6 +756,7 @@ watchers:
     mode: links
     selector: 'div.TwoColumnContainer_container__Q8W_O > div'
     dedupe: luxembourg
+    thumbnails: true
 
   - name: Luxembourg - EN Search
     label: 🇱🇺 today.rtl.lu - Eurovision search (EN)
@@ -730,6 +767,7 @@ watchers:
     selector: 'div.TwoColumnContainer_container__Q8W_O > div'
     translate: false
     dedupe: luxembourg
+    thumbnails: true
 
   - name: Luxembourg - FR Search
     label: 🇱🇺 infos.rtl.lu - Eurovision search (FR)
@@ -739,6 +777,7 @@ watchers:
     mode: links
     selector: 'div.TwoColumnContainer_container__Q8W_O > div'
     dedupe: luxembourg
+    thumbnails: true
 
   - name: Malta - Eurovision website
     label: 🇲🇹 maltaeurovision.mt - News section
@@ -748,6 +787,7 @@ watchers:
     mode: links
     exclude_selectors: ["header", "footer", "nav"]
     dedupe: malta
+    thumbnails: true
 
   - name: Moldova - Concurentii 2027
     label: 🇲🇩 eurovision.md - Concurentii 2027
@@ -757,6 +797,7 @@ watchers:
     mode: text
     selector: 'main.site-content'
     dedupe: moldova
+    thumbnails: true
 
   - name: Moldova - Comunicate TRM
     label: 🇲🇩 trm.md - Comunicate TRM
@@ -771,6 +812,7 @@ watchers:
       - header
       - footer
       - nav
+    thumbnails: true
       
   - name: Moldova - Eurovision
     label: 🇲🇩 moldova1.md - Eurovision
@@ -780,6 +822,7 @@ watchers:
     mode: links
     exclude_selectors: ["header", "footer", "nav"]
     dedupe: moldova
+    thumbnails: true
 
   - name: Monaco - L'Observateur de Monaco News
     label: 🇲🇨 lobservateurdemonaco.com - Eurovision news
@@ -788,6 +831,7 @@ watchers:
     enabled: true
     mode: links
     selector: '#tdi_121'
+    thumbnails: true
 
   - name: Montenegro - Regulativa
     label: 🇲🇪 rtcg.me - Regulations
@@ -824,6 +868,7 @@ watchers:
     mode: links
     selector: 'div.chakra-container > div.chakra-stack > div.chakra-stack:nth-of-type(2) > div'
     keywords: ["songfestival"]
+    thumbnails: true
 
   - name: Netherlands - Songfestival AVROTROS
     label: 🇳🇱 songfestival.nl - News
@@ -832,6 +877,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'section.grid-block-static'
+    thumbnails: true
 
   - name: Netherlands - AVROTROS Persberichten
     label: 🇳🇱 pers.avrotros.nl - Press Release
@@ -841,6 +887,7 @@ watchers:
     mode: links
     selector: 'div.pp-headline-scroll.pp_moduleblock'
     keywords: ["songfestival", "eurovision", "eurovisie"]
+    thumbnails: true
 
   - name: Norway - MGP Page
     label: 🇳🇴 nrk.no - MGP Page
@@ -850,6 +897,7 @@ watchers:
     mode: links
     selector: 'div.col.fc:nth-of-type(4) > div.group.rich'
     dedupe: norway
+    thumbnails: true
 
   - name: Norway - MGP Search
     label: 🇳🇴 nrk.no - MGP Search
@@ -859,6 +907,7 @@ watchers:
     mode: links
     selector: 'div.nrkno-search-page__content'
     dedupe: norway
+    thumbnails: true
 
   - name: Norway - NRK Presse
     label: 🇳🇴 nrk.no - NRK Presse
@@ -869,6 +918,7 @@ watchers:
     selector: 'ul.wp-block-rss.columns-3'
     keywords: ["mgp", "grand prix", "eurovision"]
     dedupe: norway
+    thumbnails: true
 
   - name: Poland - Eurowizja regulations
     label: 🇵🇱 eurowizja.tvp.pl - Regulaminy
@@ -885,6 +935,7 @@ watchers:
     enabled: true
     mode: matches
     pattern: '"_id"\s*:\s*(?P<id>\d+),\s*"type"\s*:\s*"[^"]*",\s*"title"\s*:\s*"(?P<title>(?:[^"\\]|\\.)+)",\s*"url"\s*:\s*"(?P<url>(?:[^"\\]|\\.)+)"'
+    thumbnails: true
 
   - name: Romania - TVR Comunicate
     label: 🇷🇴 tvr.ro - TVR Comunicate
@@ -895,6 +946,7 @@ watchers:
     selector: 'div.right > div'
     keywords: ["eurovision", "selectia nationala", "selecția națională"]
     dedupe: romania
+    thumbnails: true
 
   - name: San Marino - Dreaming San Marino Song Contest Casting Page
     label: 🇸🇲 dreamingsanmarinosongcontest.com - Casting
@@ -931,6 +983,7 @@ watchers:
     mode: links
     selector: '#content > div:nth-child(2)'
     notify_title_changes: true
+    thumbnails: true
 
   - name: Serbia - RTS Pesma Evrovizije page
     label: 🇷🇸 rts.rs - Pesma Evrovizije page
@@ -939,6 +992,7 @@ watchers:
     enabled: true
     mode: links
     selector: 'div:nth-child(2) > div > div:nth-child(1) > div > nav.navi.clear-fix > ul.nav, div.row-2-1-cols.row-block'
+    thumbnails: true
 
   - name: Serbia - RTS Konkursi
     label: 🇷🇸 rts.rs - Konkursi 2026
@@ -957,6 +1011,7 @@ watchers:
     enabled: true
     mode: links
     selector: '#main-container'
+    thumbnails: true
 
   - name: Slovenia - RTVSLO Press Releases
     label: 🇸🇮 rtvslo.si - Press Releases
@@ -966,6 +1021,7 @@ watchers:
     mode: links
     selector: '#main-container'
     keywords: ["=ema", "evrovizi", "eurovision"]
+    thumbnails: true
 
   - name: Spain - RTVE Comunicación
     label: 🇪🇸 rtve.es - RTVE Comunicación
@@ -975,6 +1031,7 @@ watchers:
     mode: links
     selector: '#mainContent'
     keywords: ["eurovision", "eurovisi"]
+    thumbnails: true
 
   - name: Switzerland - SRF Eurovision page
     label: 🇨🇭 srf.ch - Eurovision page
@@ -984,6 +1041,7 @@ watchers:
     mode: links
     exclude_selectors: ["header", "footer", "nav"]
     dedupe: switzerland
+    thumbnails: true
 
   - name: Switzerland - RSI Eurovision page
     label: 🇨🇭 rsi.ch - Eurovision page
@@ -993,6 +1051,7 @@ watchers:
     mode: links
     selector: 'div.p-section.section-container > section.s-section.section-margin'
     dedupe: switzerland
+    thumbnails: true
 
   - name: Ukraine - Corp Suspilne News
     label: 🇺🇦 corp.suspilne.media - News
@@ -1001,6 +1060,7 @@ watchers:
     enabled: false    # 403 
     mode: links
     selector: 'div.thegem-template-wrapper.thegem-template-blog-archive > div:nth-child(3), #news-page_block-news-grid-bottom-desktop'
+    thumbnails: true
 
   - name: United Kingdom - Eurovision page
     label: 🇬🇧 bbc.co.uk - Eurovision page
@@ -1010,6 +1070,7 @@ watchers:
     mode: links
     selector: 'div.br-container__inner'
     translate: false
+    thumbnails: true
 
   - name: United Kingdom - Media Center
     label: 🇬🇧 bbc.co.uk - Media Center
@@ -1019,6 +1080,7 @@ watchers:
     mode: links
     keywords: ["eurovision"]
     translate: false
+    thumbnails: true
 
   # ── Not set up yet: keywords on pages ──────────────────────────────────────
   #    Example: a news homepage where you only want links about the contest.
