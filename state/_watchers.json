@@ -687,6 +687,20 @@
 "mode": "links",
 "enabled": true
 },
+"Serbia - Eurovision 2027 tag": {
+"label": "🇷🇸 rts.rs - Eurovision 2027 tag",
+"url": "https://www.rts.rs/lat/pretraga/tagStories.html?tagId=128754&tag=pesma-evrovizije-2027",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
+"Serbia - PzE 2027 tag": {
+"label": "🇷🇸 rts.rs - PzE 2027 tag",
+"url": "https://www.rts.rs/lat/pretraga/tagStories.html?tagId=140395&tag=pesma-za-evroviziju-2027",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
 "Serbia - RTS Pesma Evrovizije page": {
 "label": "🇷🇸 rts.rs - Pesma Evrovizije page",
 "url": "https://www.rts.rs/lat/rts/pesma-evrovizije.html",
