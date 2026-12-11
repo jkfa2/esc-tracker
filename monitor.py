@@ -20,9 +20,12 @@ import html as htmllib
 import json
 import os
 import re
+import signal
 import sys
+import threading
 import time
 import unicodedata
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -352,8 +355,9 @@ class Ctx:
             "Accept-Language": "en,*;q=0.5",
             "Cache-Control": "no-cache",
         })
+        # respect_retry_after_header=False: a site that says "come back in 3 hours" must not stall the whole run
         retry = Retry(total=2, backoff_factor=2, status_forcelist=[429, 500, 502, 503, 504],
-                      allowed_methods=["GET"])
+                      allowed_methods=["GET"], respect_retry_after_header=False)
         self.session.mount("https://", HTTPAdapter(max_retries=retry))
         self.session.mount("http://", HTTPAdapter(max_retries=retry))
         self.dead_hosts: dict[str, str] = {}              # host -> short cause, for sites we could not connect to this run
@@ -1616,6 +1620,35 @@ def save_state(name: str, st: dict) -> None:
     state_path(name).write_text(json.dumps(st, ensure_ascii=False, separators=(",", ":")), "utf-8")
 
 
+class WatcherTimeout(BaseException):
+    """A watcher took longer than its time limit. BaseException on purpose: the many 'except Exception' blocks
+    around single requests must not swallow it."""
+
+    def __init__(self, seconds: int):
+        super().__init__(f"took longer than {seconds} s")
+        self.seconds = seconds
+
+
+@contextmanager
+def time_limit(seconds: int):
+    """Stops whatever is running inside the block after `seconds` (also a request that is waiting or receiving very
+    slowly) by raising WatcherTimeout. Needs Linux/macOS; elsewhere, or with 0, there is no limit."""
+    if not seconds or seconds <= 0 or not hasattr(signal, "setitimer") or threading.current_thread() is not threading.main_thread():
+        yield
+        return
+
+    def on_alarm(signum, frame):
+        raise WatcherTimeout(int(seconds))
+
+    old = signal.signal(signal.SIGALRM, on_alarm)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+
+
 class HostDown(Exception):
     """Raised instead of a request when the same site already failed to connect in this run."""
 
@@ -1626,6 +1659,8 @@ def host_of(w: dict) -> str:
 
 def short_error(e: Exception, timeout=30) -> tuple[str, bool]:
     """(short readable cause, True if no connection to the site could be made at all: DNS, refused, SSL, connect timeout)."""
+    if isinstance(e, WatcherTimeout):  # the site is so slow that the whole check was stopped: skip its other checks too
+        return f"⏱️ Stopped after {e.seconds} s (the site answers extremely slowly or keeps us waiting)", True
     s = str(e)
     low = s.lower()
     if isinstance(e, requests.HTTPError) and e.response is not None:
@@ -1667,10 +1702,14 @@ def run_watcher(w: dict, ctx: Ctx, dry_run: bool) -> None:
         ctx.skipped[host] = ctx.skipped.get(host, 0) + 1
         return
     ctx._pending = []
+    limit = int(w.get("watcher_timeout", ctx.defaults.get("watcher_timeout", 120)))
     try:
-        data, notes = CHECKERS[w["type"]](w, prev, ctx)
-    except Exception as e:
+        with time_limit(limit):
+            data, notes = CHECKERS[w["type"]](w, prev, ctx)
+    except (Exception, WatcherTimeout) as e:
         ctx._pending = []
+        if isinstance(e, WatcherTimeout):
+            ctx.session.close()  # drop connections that were interrupted half-way
         fails += 1
         short, unreachable = short_error(e, ctx.timeout)
         log(f"  ✗ {name}: {short} (failure #{fails})  [{clean(str(e), 300)}]")
@@ -1691,8 +1730,13 @@ def run_watcher(w: dict, ctx: Ctx, dry_run: bool) -> None:
         log(f"  · {name}: no changes")
     try:
         if notes and not dry_run and ctx.thumbs_upload(w):
-            for n in notes:
-                ctx.attach_image(w, n)
+            try:
+                with time_limit(60):  # all pictures of this watcher together
+                    for n in notes:
+                        ctx.attach_image(w, n)
+            except WatcherTimeout:
+                ctx.session.close()
+                log("    (picture download took too long; pictures that are not ready are sent as links)")
         deliver(w, notes, dry_run)
     except Exception as e:
         ctx._pending = []
