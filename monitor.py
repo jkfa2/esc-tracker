@@ -1582,6 +1582,8 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
                 log(f"    (Discord refused the attached pictures: HTTP {r.status_code}; sent with picture links instead)")
                 with_files = False
                 continue
+            if r.status_code >= 400:  # say why Discord refused the message (it names the field that is wrong)
+                log(f"    Discord answered HTTP {r.status_code}: {clean(r.text, 600)}")
             r.raise_for_status()
             break
         else:
