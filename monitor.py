@@ -1571,7 +1571,7 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
                                  files={f"files[{i}]": f for i, f in enumerate(files)}, timeout=60)
         return requests.post(webhook, json=payload, timeout=20)
 
-    for batch in batches:
+    def send_batch(batch: list, allow_split: bool = True) -> None:
         with_files = any(it[2] for it in batch)
         for _ in range(4):
             r = post(batch, with_files)
@@ -1584,10 +1584,33 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
                 continue
             if r.status_code >= 400:  # say why Discord refused the message (it names the field that is wrong)
                 log(f"    Discord answered HTTP {r.status_code}: {clean(r.text, 600)}")
+            if r.status_code == 400 and allow_split:
+                # show what was sent, then make sure one bad message cannot block the others (or itself) forever
+                for k, (e, _sz, _f, url) in enumerate(batch):
+                    log(f"    message {k}: title={e['title'][:70]!r} link={e.get('url')} "
+                        f"picture={(e.get('thumbnail') or {}).get('url', '-')} text={len(e['description'])} characters")
+                if len(batch) > 1:
+                    log("    sending the messages one by one")
+                    for it in batch:
+                        send_batch([it])
+                    return
+                e, sz, f, url = batch[0]
+                if "thumbnail" in e or f:
+                    log("    trying again without the picture")
+                    e = {k: v for k, v in e.items() if k != "thumbnail"}
+                    try:
+                        send_batch([(e, sz, None, None)], allow_split=False)
+                    except requests.HTTPError as err:
+                        log(f"    ✗ this message could not be delivered, skipped: {short_error(err)[0]}")
+                    return
+                log("    ✗ this message could not be delivered, skipped")
+                return
             r.raise_for_status()
-            break
-        else:
-            raise RuntimeError("Discord rate limit: gave up")
+            return
+        raise RuntimeError("Discord rate limit: gave up")
+
+    for batch in batches:
+        send_batch(batch)
         time.sleep(0.4)
 
 
