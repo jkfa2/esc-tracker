@@ -29,7 +29,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlparse, urlunparse
+from urllib.parse import parse_qsl, quote, unquote, urlencode, urljoin, urlparse, urlunparse
 
 import feedparser
 import requests
@@ -1515,6 +1515,15 @@ def fit(body: str, limit: int = 3900) -> str:
     return body
 
 
+def encode_url(u: str) -> str:
+    """Discord refuses a whole message when a link in it contains a space or a non-ASCII character. Browsers fix such
+    addresses silently ('Bogdan Nigai' -> 'Bogdan%20Nigai'); we do the same. Existing %xx escapes stay as they are."""
+    return quote(u, safe="%/:?#[]@!$&'()*+,;=~-._")
+
+
+UNDELIVERED: list[tuple[str, str, str, str]] = []  # (source, title, link, reason) of messages Discord kept refusing
+
+
 _IMG_EXT_OF = {"image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp"}
 MAX_UPLOAD_PER_MESSAGE = 8_000_000  # bytes of pictures attached to one Discord message
 
@@ -1531,7 +1540,7 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
             "timestamp": now().isoformat(),
         }
         if n.url:
-            e["url"] = n.url
+            e["url"] = encode_url(n.url)
         f = None
         if n.image_file:  # the picture travels with the message, Discord does not have to fetch it
             n_files += 1
@@ -1539,7 +1548,7 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
             f = (f"picture{n_files}.{_IMG_EXT_OF.get(ctype, 'jpg')}", data, ctype)
             e["thumbnail"] = {"url": f"attachment://{f[0]}"}
         elif n.image:
-            e["thumbnail"] = {"url": n.image}
+            e["thumbnail"] = {"url": encode_url(n.image)}
         items.append((e, len(e["title"]) + len(e["description"]) + len(e["author"]["name"]), f, n.image))
     # Discord allows max 10 embeds and ~6000 characters in total per message
     batches, cur, size, fbytes = [], [], 0, 0
@@ -1561,7 +1570,7 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
             if f and not with_files:  # fall back to the picture's own address
                 e.pop("thumbnail", None)
                 if url:
-                    e["thumbnail"] = {"url": url}
+                    e["thumbnail"] = {"url": encode_url(url)}
             embeds.append(e)
         payload = {"embeds": embeds, "username": BOT["username"], "avatar_url": BOT["avatar_url"],
                    "allowed_mentions": {"parse": []}}
@@ -1572,6 +1581,7 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
         return requests.post(webhook, json=payload, timeout=20)
 
     def send_batch(batch: list, allow_split: bool = True) -> None:
+        refusal = ""
         with_files = any(it[2] for it in batch)
         for _ in range(4):
             r = post(batch, with_files)
@@ -1584,6 +1594,7 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
                 continue
             if r.status_code >= 400:  # say why Discord refused the message (it names the field that is wrong)
                 log(f"    Discord answered HTTP {r.status_code}: {clean(r.text, 600)}")
+                refusal = f"Discord answered HTTP {r.status_code}: {r.text}"
             if r.status_code == 400 and allow_split:
                 # show what was sent, then make sure one bad message cannot block the others (or itself) forever
                 for k, (e, _sz, _f, url) in enumerate(batch):
@@ -1602,8 +1613,10 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
                         send_batch([(e, sz, None, None)], allow_split=False)
                     except requests.HTTPError as err:
                         log(f"    ✗ this message could not be delivered, skipped: {short_error(err)[0]}")
+                        UNDELIVERED.append((source, e["title"], e.get("url", ""), clean(refusal, 200)))
                     return
                 log("    ✗ this message could not be delivered, skipped")
+                UNDELIVERED.append((source, e["title"], e.get("url", ""), clean(refusal, 200)))
                 return
             r.raise_for_status()
             return
@@ -1805,6 +1818,14 @@ def flush_alerts(ctx: Ctx) -> None:
                               "\n".join(f"• {label(w)}" for w in ws[:15]), ws[0]["url"], 0x2ECC71))
     ctx.fail_alerts.clear()
     ctx.recovered.clear()
+    if UNDELIVERED:  # messages that were skipped: they will not be sent again, so say so
+        lines = [f"• **{clean(src, 60)}**: {clean(title, 120)}\n  `{clean(link, 200)}`\n  {why}" for src, title, link, why in UNDELIVERED[:8]]
+        if len(UNDELIVERED) > 8:
+            lines.append(f"… and {len(UNDELIVERED) - 8} more")
+        notes.append(Note(f"⚠️ {len(UNDELIVERED)} message(s) could not be delivered",
+                          "Discord refused these messages, so they were skipped and will not be sent again:\n" + "\n".join(lines),
+                          None, COLORS["error"]))
+        UNDELIVERED.clear()
     if not notes:
         return
     webhook = os.environ.get("DISCORD_WEBHOOK_URL")
