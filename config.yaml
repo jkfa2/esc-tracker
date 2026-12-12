@@ -822,6 +822,7 @@ watchers:
     mode: links
     exclude_selectors: ["header", "footer", "nav"]
     dedupe: moldova
+    ignore_patterns: ['moldova1\.md/a/']
     thumbnails: true
 
   - name: Monaco - L'Observateur de Monaco News
