@@ -969,6 +969,33 @@ def check_wp(w: dict, prev: dict | None, ctx: Ctx):
            and ctx.fresh(w, v["link"], v["title"])]
     mod = [(i, v, seen[i]) for i, v in cur.items()
            if i in seen and v["modified"] != seen[i].get("modified") and kw_ok(kw, v["title"], v["link"], v.get("text"))]
+    # opt-in pictures: every new item that has a picture gets its own block (title, picture), at most thumbnails_max
+    # per run; the others (no picture, or over the maximum) stay in the list message below
+    rich_notes: list[Note] = []
+    if thumbs_on and new:
+        cap = int(w.get("thumbnails_max", 5))
+        rest, lookups = [], 0
+        for i, v in new:
+            image = None
+            if len(rich_notes) < cap:
+                if i in thumbs:
+                    image = thumbs[i]
+                elif i in featured and lookups < cap:  # a post or page: look up its featured image (one small request)
+                    lookups += 1
+                    try:
+                        m = ctx.get(base.rsplit("/", 1)[0] + f"/media/{featured[i]}", w,
+                                    params={"_fields": "mime_type,source_url,media_details"}).json()
+                        image = wp_thumb(m) if isinstance(m, dict) else None
+                    except (requests.RequestException, ValueError):
+                        image = None
+            if not image:
+                rest.append((i, v))
+                continue
+            tr = ctx.tr(w, v["title"])
+            ex = re.sub(r"[_*`]", " ", " ".join(v["text"].split()))[:200] if diff_on and v.get("text") else ""
+            body = (f"🌐 **{clean(tr, 220).replace('*', '')}**" + ("\n\n" if ex else "") if tr else "") + (f"_{ex}_" if ex else "")
+            rich_notes.append(Note(clean(v["title"], 250) or f"#{i}", body.strip(), v["link"], image=image))
+        new = rest
     limit = 10 if diff_on else 15
     lines: list[str] = []
     for i, v in new[:limit]:
@@ -991,10 +1018,10 @@ def check_wp(w: dict, prev: dict | None, ctx: Ctx):
     if len(mod) > limit:
         lines.append(f"… and {len(mod) - limit} more modified")
     prev_total = prev.get("total")
-    if total and prev_total and total != prev_total and not kw:
-        lines.append(f"🔢 total items: {prev_total} → {total}")
+    if total and prev_total and total != prev_total and not kw and (new or mod or not rich_notes):
+        lines.append(f"🔢 total items: {prev_total} → {total}")  # not on its own next to the pictures that explain it
     if not lines:
-        return state, []
+        return state, rich_notes
     parts = []
     if new:
         parts.append(f"{len(new)} new")
@@ -1003,24 +1030,7 @@ def check_wp(w: dict, prev: dict | None, ctx: Ctx):
     if not parts:
         parts.append("item count changed")
     link = (new[0][1]["link"] if len(new) == 1 and not mod else mod[0][1]["link"] if len(mod) == 1 and not new else w["url"])
-    image = None
-    if thumbs_on:  # a small picture for the first new item that has one
-        tries = 0
-        for i, _ in new[:limit]:
-            if i in thumbs:
-                image = thumbs[i]
-                break
-            if i in featured and tries < 3:  # a post or page: look up its featured image (one small request)
-                tries += 1
-                try:
-                    m = ctx.get(base.rsplit("/", 1)[0] + f"/media/{featured[i]}", w,
-                                params={"_fields": "mime_type,source_url,media_details"}).json()
-                    image = wp_thumb(m) if isinstance(m, dict) else None
-                except (requests.RequestException, ValueError):
-                    image = None
-                if image:
-                    break
-    return state, [Note(", ".join(parts), "\n".join(lines), link, image=image)]
+    return state, [Note(", ".join(parts), "\n".join(lines), link)] + rich_notes
 
 
 # --------------------------------------------------------------------------- RSS / Atom

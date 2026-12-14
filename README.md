@@ -251,16 +251,17 @@ and reads its title, picture and description. A link whose page has a picture ge
 title, the picture, the description and the translation (if `translate` is on). Links without a picture stay in the usual
 "N new link(s)" list message. This also works with `thumbnails: upload`.
 
-**WordPress:**
+**WordPress:** every new item that has a picture gets its own block in the message, with its title (linked) and its own
+thumbnail, so three new pictures give three thumbnails. At most `thumbnails_max` (default 5) items per run; the rest,
+and items without a picture, stay in the usual list message.
 
-- **Media watcher** (`/wp-json/wp/v2/media`): new items link to the file itself (not to the item's own page, which many sites switch off) and show the file name when the item has no title. For pictures: the first new picture (jpg, png, gif or webp), in its full original size. Only a file
-  over 8 MB gets a smaller version (large, then medium), because Discord stops showing pictures above about 10 MB.
-  PDFs, video and SVG get no picture.
-- **Posts and pages**: the featured image of the first new item that has one (one extra small request per item, at most 3
-  per run).
-
-A message holds one thumbnail, so with several new pictures you see the first one. If the picture can't be found
-the message is sent without it.
+- **Media watcher** (`/wp-json/wp/v2/media`): the block links to the file itself (not to the item's own page, which many
+  sites switch off) and shows the file name when the item has no title. The picture is in its full original size. Only a
+  file over 8 MB gets a smaller version (large, then medium), because Discord stops showing pictures above about 10 MB.
+  PDFs, video and SVG get no picture and stay in the list message.
+- **Posts and pages**: the featured image of each new item that has one (one extra small request per item, at most
+  `thumbnails_max` per run).
+- The "🔢 total items" line is left out when the pictures already explain the change.
 
 **Sites whose pictures Discord can't load (`thumbnails: upload`):** some sites block Discord's picture loader, so
 the message shows no picture even though the address is right. With `thumbnails: upload` the monitor downloads the picture
