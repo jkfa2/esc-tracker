@@ -81,6 +81,16 @@ those (a score in a headline, say), add `title_numbers: true`. Links that have n
 `keywords` also apply (the old or the new title must match). When a long title starts the same before and after,
 the message is cut around the first difference, so you can see what changed.
 
+**Changed text in a diff.** When one line was edited (a long paragraph where one word changed), the message does not show the
+whole old and new line. It shows a short `-` / `+` pair for each changed spot: a few words of context and the changed words in
+[brackets], with `…` where the line continues. A word that was only added or removed shows as `[]` on the other side. A line
+that was rewritten almost completely, and lines that were added or removed, are shown in full.
+
+```diff
+-…Eni Vasili, [Frejtoresha] e Festivalit, Enola Bejko,…
++…Eni Vasili, [Drejtoresha] e Festivalit, Enola Bejko,…
+```
+
 If the link text contains a time that also changes its words ("28 minutes ago" → "2 hours ago"), cut it out
 with `strip_patterns` (a list of regexes that are removed from every link text before anything is compared or
 shown). Dutch example:

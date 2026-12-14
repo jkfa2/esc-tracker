@@ -139,10 +139,48 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
+def _word_diff(old: str, new: str, width: int) -> list[str] | None:
+    """One changed line -> short -/+ line pairs, one pair per changed spot: a few words of context around it and the
+    changed words in [brackets]. None when the line was rewritten (little in common): show it in full instead."""
+    a, b = old.split(), new.split()
+    sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    if not a or not b or sm.ratio() < 0.5:
+        return None
+    ops = [list(o) for o in sm.get_opcodes() if o[0] != "equal"]
+    merged: list[list[int]] = []
+    for o in ops:  # changes only 1-2 words apart belong together
+        if merged and o[1] - merged[-1][2] <= 2:
+            merged[-1][2], merged[-1][4] = o[2], o[4]
+        else:
+            merged.append(o[1:])
+    ctx, seg_max = 4, max(40, width - 70)
+
+    def show(tokens: list[str], i1: int, i2: int) -> str:
+        mid = " ".join(tokens[i1:i2])
+        if len(mid) > seg_max:
+            mid = mid[:seg_max].rstrip() + "…"
+        start, end = max(0, i1 - ctx), min(len(tokens), i2 + ctx)
+        return ("…" if start > 0 else "") + " ".join(tokens[start:i1] + [f"[{mid}]"] + tokens[i2:end]) + ("…" if end < len(tokens) else "")
+
+    out = []
+    for i1, i2, j1, j2 in merged:
+        out.append("-" + show(a, i1, i2)[:width])
+        out.append("+" + show(b, j1, j2)[:width])
+    return out
+
+
 def diff_lines(old: str, new: str, limit: int = 6, width: int = 160) -> list[str]:
-    d = [l for l in difflib.unified_diff(old.splitlines(), new.splitlines(), lineterm="", n=0)
-         if not l.startswith(("---", "+++", "@@"))]
-    shown = [x.replace("```", "'''")[:width] for x in d[:limit]]
+    ol, nl = old.splitlines(), new.splitlines()
+    d: list[str] = []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ol, nl, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        if tag == "replace" and i2 - i1 == j2 - j1:  # edited lines: point at the words that changed
+            for o, n in zip(ol[i1:i2], nl[j1:j2]):
+                d += _word_diff(o, n, width) or [f"-{o}"[:width], f"+{n}"[:width]]
+            continue
+        d += [f"-{x}"[:width] for x in ol[i1:i2]] + [f"+{x}"[:width] for x in nl[j1:j2]]
+    shown = [x.replace("```", "'''") for x in d[:limit]]
     if len(d) > limit:
         shown.append(f"… {len(d) - limit} more changed lines")
     return shown
