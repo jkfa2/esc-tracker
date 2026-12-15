@@ -169,7 +169,9 @@ def _word_diff(old: str, new: str, width: int) -> list[str] | None:
     return out
 
 
-def diff_lines(old: str, new: str, limit: int = 6, width: int = 160) -> list[str]:
+def diff_lines(old: str, new: str, limit: int = 6, width: int = 160, keep=None) -> list[str]:
+    # keep(text), if given, decides from the whole line whether a change is wanted (used for keywords);
+    # an edited line is kept when its old or its new version is wanted
     ol, nl = old.splitlines(), new.splitlines()
     d: list[str] = []
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ol, nl, autojunk=False).get_opcodes():
@@ -177,9 +179,12 @@ def diff_lines(old: str, new: str, limit: int = 6, width: int = 160) -> list[str
             continue
         if tag == "replace" and i2 - i1 == j2 - j1:  # edited lines: point at the words that changed
             for o, n in zip(ol[i1:i2], nl[j1:j2]):
+                if keep and not (keep(o) or keep(n)):
+                    continue
                 d += _word_diff(o, n, width) or [f"-{o}"[:width], f"+{n}"[:width]]
             continue
-        d += [f"-{x}"[:width] for x in ol[i1:i2]] + [f"+{x}"[:width] for x in nl[j1:j2]]
+        d += [f"-{x}"[:width] for x in ol[i1:i2] if not keep or keep(x)]
+        d += [f"+{x}"[:width] for x in nl[j1:j2] if not keep or keep(x)]
     shown = [x.replace("```", "'''") for x in d[:limit]]
     if len(d) > limit:
         shown.append(f"… {len(d) - limit} more changed lines")
@@ -1374,16 +1379,11 @@ def check_page(w: dict, prev: dict | None, ctx: Ctx):
     state = {"hash": digest, "text": cur[:MAX_STORED_TEXT]}
     if prev is None or prev.get("hash") == digest:
         return state, []
-    diff = [l for l in difflib.unified_diff(prev.get("text", "").splitlines(), cur.splitlines(), lineterm="", n=0)
-            if not l.startswith(("---", "+++", "@@"))]
-    if kw:  # only report changed lines that contain a keyword
-        diff = [l for l in diff if kw_ok(kw, l)]
-        if not diff:
-            return state, []
-    shown = [d.replace("```", "'''")[:200] for d in diff[:25]]
-    body = "```diff\n" + "\n".join(shown) + "\n```" if shown else "Content changed."
-    if len(diff) > 25:
-        body += f"\n… {len(diff) - 25} more changed lines"
+    # only report changed lines that contain a keyword (if keywords are set)
+    shown = diff_lines(prev.get("text", ""), cur, 25, 200, keep=(lambda t: kw_ok(kw, t)) if kw else None)
+    if kw and not shown:
+        return state, []
+    body = diff_block(shown) if shown else "Content changed."
     return state, [Note("Page changed", body, w["url"])]
 
 
@@ -1484,18 +1484,12 @@ def check_pdf(w: dict, prev: dict | None, ctx: Ctx):
                             f"The file was replaced, but its readable text is the same. {facts}", w["url"])]
 
     kw = compile_keywords(w)
-    d = [l for l in difflib.unified_diff(old_text.splitlines(), keep.splitlines(), lineterm="", n=0)
-         if not l.startswith(("---", "+++", "@@"))]
-    if kw:  # only report changed lines that contain a keyword
-        d = [l for l in d if kw_ok(kw, l)]
-        if not d:
+    shown = diff_lines(old_text, keep, 25, 200, keep=(lambda t: kw_ok(kw, t)) if kw else None)  # keywords: only those lines
+    if not shown:
+        if kw:
             return state, []
-    if not d:
         return state, [Note("PDF changed", "The text changed beyond the part that is stored for comparison "
                             f"(snapshot_max_text). {facts}", w["url"])]
-    shown = [x.replace("```", "'''")[:200] for x in d[:25]]
-    if len(d) > 25:
-        shown.append(f"… {len(d) - 25} more changed lines")
     return state, [Note("PDF changed", f"{diff_block(shown)}\n{facts}", w["url"])]
 
 
