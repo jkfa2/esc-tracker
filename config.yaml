@@ -557,7 +557,7 @@ watchers:
     url: https://eeter.err.ee/k/eesti-laul
     enabled: true
     mode: links
-    exclude_selectors: ["header", "footer", "nav"]
+    exclude_selectors: ["header", "footer", "nav", "div.header-sides.desktop-only-header", "#header > section", "footer > section"]
     dedupe: estonia
     thumbnails: true
 
