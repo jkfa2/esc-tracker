@@ -262,8 +262,10 @@ title, the picture, the description and the translation (if `translate` is on). 
 "N new link(s)" list message. This also works with `thumbnails: upload`.
 
 **WordPress:** every new item that has a picture gets its own block in the message, with its title (linked) and its own
-thumbnail, so three new pictures give three thumbnails. At most `thumbnails_max` (default 5) items per run; the rest,
-and items without a picture, stay in the usual list message.
+thumbnail, so three new pictures give three thumbnails. At most `thumbnails_max` items per run (default 25 for media,
+where the pictures are already in the list and cost no extra request; default 5 for posts and pages, which need one extra
+request per picture); the rest, and items without a picture, stay in the usual list message. Discord shows at most 10 blocks
+per message, so more are sent as several messages in a row.
 
 - **Media watcher** (`/wp-json/wp/v2/media`): the block links to the file itself (not to the item's own page, which many
   sites switch off) and shows the file name when the item has no title. The picture is in its full original size. Only a
@@ -334,6 +336,16 @@ The other one stays silent, and still catches it if the first one misses it.
   `rtsh.al/<article>` are one article. This only applies to long article addresses (last part of the address at least 20
   characters) on the same main domain, so short pages like `/news` are never mixed up, and different sites never match
   on their address.
+- **Sites that change the address when they change the headline** (`…/izmama-s-bileti-…-1428276news.html` becomes
+  `…/izamam-s-bileti-…-1428276news.html`): add `dedupe_id`, a pattern that picks the article number out of the address.
+  Only that number is compared, so a changed headline or a fixed typo in the address no longer counts as a new article.
+  The watcher needs a `dedupe:` name too. If the pattern has brackets, what is inside the first brackets is used,
+  otherwise the whole match. It can also be set under `defaults:`.
+
+  ```yaml
+      dedupe: bnt
+      dedupe_id: '(\d+)news\.html'
+  ```
 - It only applies to new items (new feed entries, new links, new posts, new sitemap URLs), not to changed pages or text diffs.
 - Use one name per group, and give **all** watchers that can see the same article that name (for example both `rtsh.al` watchers).
   Different groups never affect each other. `dedupe: true` puts a watcher in the group `default`;

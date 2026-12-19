@@ -146,13 +146,14 @@ def _word_diff(old: str, new: str, width: int) -> list[str] | None:
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
     if not a or not b or sm.ratio() < 0.5:
         return None
-    ops = [list(o) for o in sm.get_opcodes() if o[0] != "equal"]
-    merged: list[list[int]] = []
-    for o in ops:  # changes only 1-2 words apart belong together
-        if merged and o[1] - merged[-1][2] <= 2:
-            merged[-1][2], merged[-1][4] = o[2], o[4]
+    merged: list[list[int]] = []  # [old start, old end, new start, new end] (in words) of each changed spot
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            continue
+        if merged and i1 - merged[-1][1] <= 2:  # changes only 1-2 words apart belong together
+            merged[-1][1], merged[-1][3] = i2, j2
         else:
-            merged.append(o[1:])
+            merged.append([i1, i2, j1, j2])
     ctx, seg_max = 4, max(40, width - 70)
 
     def show(tokens: list[str], i1: int, i2: int) -> str:
@@ -442,6 +443,14 @@ class Ctx:
         if not group:
             return True
         keys = dedupe_keys(url, title)
+        pat = w.get("dedupe_id", self.defaults.get("dedupe_id"))
+        if pat and url:  # the article number inside the address: stays the same when the words in the address change
+            try:
+                m = re.search(str(pat), url)
+            except re.error:
+                m = None
+            if m:
+                keys.append("i:" + (m.group(1) if m.groups() else m.group(0)).lower())
         if not keys:
             return True
         seen = self._ann_load().get(group, {})
@@ -1016,11 +1025,12 @@ def check_wp(w: dict, prev: dict | None, ctx: Ctx):
     # per run; the others (no picture, or over the maximum) stay in the list message below
     rich_notes: list[Note] = []
     if thumbs_on and new:
-        cap = int(w.get("thumbnails_max", 5))
+        cap = int(w.get("thumbnails_max", 5))              # posts/pages: one extra request per picture
+        media_cap = int(w.get("thumbnails_max", 25))       # media: the pictures are already in the list, no extra request
         rest, lookups = [], 0
         for i, v in new:
             image = None
-            if len(rich_notes) < cap:
+            if len(rich_notes) < (media_cap if i in thumbs else cap):
                 if i in thumbs:
                     image = thumbs[i]
                 elif i in featured and lookups < cap:  # a post or page: look up its featured image (one small request)
