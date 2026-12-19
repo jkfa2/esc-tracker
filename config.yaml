@@ -436,6 +436,7 @@ watchers:
     notify_title_changes: true
     dedupe: bulgaria
     thumbnails: true
+    dedupe_id: '(\d+)news\.html'
 
   - name: Bulgaria - BNT Eurovision Regulations
     label: 🇧🇬 bnt.bg - Евровизия Regulations
