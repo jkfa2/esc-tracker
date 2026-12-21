@@ -131,7 +131,6 @@ watchers:
     type: wordpress
     url: https://festivali.rtsh.al/wp-json/wp/v2/pages
     enabled: true
-    diff: true
     thumbnails: true
     dedupe: albania
 
@@ -140,7 +139,6 @@ watchers:
     type: wordpress
     url: https://festivali.rtsh.al/wp-json/wp/v2/posts
     enabled: true
-    diff: true
     thumbnails: true
     dedupe: albania
 
