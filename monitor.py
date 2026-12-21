@@ -946,7 +946,9 @@ def wp_text(it: dict, fields: list[str]) -> str:
 
 def check_wp(w: dict, prev: dict | None, ctx: Ctx):
     base, _, qs = w["url"].partition("?")
-    diff_on = bool(w.get("diff"))
+    only_text = bool(w.get("only_text_changes"))  # modified items are only announced when their text really changed
+    report_mod = w.get("report_modified", True) not in (False, "false", "no", 0)
+    diff_on = bool(w.get("diff")) or only_text
     dfields = list(w.get("diff_fields", ["content"]))
     thumbs_on = ctx.thumbs_on(w)
     fields = (w.get("fields", WP_FIELDS) + ("," + ",".join(dfields) if diff_on else "")
@@ -1020,7 +1022,10 @@ def check_wp(w: dict, prev: dict | None, ctx: Ctx):
     new = [(i, v) for i, v in cur.items() if i not in seen and kw_ok(kw, v["title"], v["link"], v.get("text"))
            and ctx.fresh(w, v["link"], v["title"])]
     mod = [(i, v, seen[i]) for i, v in cur.items()
-           if i in seen and v["modified"] != seen[i].get("modified") and kw_ok(kw, v["title"], v["link"], v.get("text"))]
+           if report_mod and i in seen and v["modified"] != seen[i].get("modified")
+           and kw_ok(kw, v["title"], v["link"], v.get("text"))]
+    if only_text:  # saved again, but the text is the same as before: not worth a message (the new date is still stored)
+        mod = [(i, v, old) for i, v, old in mod if old.get("text") is None or old["text"] != v.get("text")]
     # opt-in pictures: every new item that has a picture gets its own block (title, picture), at most thumbnails_max
     # per run; the others (no picture, or over the maximum) stay in the list message below
     rich_notes: list[Note] = []

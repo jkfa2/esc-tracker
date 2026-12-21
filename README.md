@@ -163,6 +163,18 @@ Items that don't match are still remembered as seen, so adding keywords later ne
 
 **WordPress watchers: `diff: true`.** The monitor asks the API for the content as well, and the message shows the changed lines under each modified item, or the beginning of the text for a new one. If an item's `modified` date changed but the visible text didn't, it says so. This works for posts, pages and most custom post types. Media items have no `content`, so for those the diff only works if you set `diff_fields: ["description", "caption"]`. The first change after switching it on may say "no earlier snapshot", and from the next change on you get proper diffs.
 
+**WordPress: too many "modified" messages.** Sites often save an item again without changing its text (a plugin, a scheduled
+update, a view counter). Two options:
+
+- `only_text_changes: true`: a modified item is only announced when its text really changed (this turns on the text
+  comparison by itself, so `diff: true` is not needed). The new date is still stored. An item the monitor has no earlier text
+  for is announced once ("no earlier snapshot"), after that it is compared properly. New items are announced as always.
+- `report_modified: false`: modified items are never announced, only new ones.
+
+If a watcher says "modified" and the text looks the same, the change may be in something that is not compared: add the title
+or summary with `diff_fields: ["title", "content", "excerpt"]`, or raise `snapshot_max_text` (default 6000 characters;
+changes after that point in a long article are not seen).
+
 **Sitemap watchers: `snapshots: true`.** When the sitemap says a URL is new or changed, the monitor opens that page and compares its text with the saved version. Notes:
 - On the first run it silently saves the 30 most recently updated pages as the starting point (`snapshot_limit`). After that, every new or changed page is saved when it's seen.
 - A changed page without an earlier snapshot shows "no earlier snapshot, saved now". New pages show the start of their text.
