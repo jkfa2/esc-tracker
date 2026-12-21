@@ -125,22 +125,27 @@ watchers:
     diff: true
     thumbnails: true
     dedupe: albania
+    only_text_changes: true
 
   - name: Albania FiK website - WP Pages
     label: 🇦🇱 festivali.rtsh.al - Pages
     type: wordpress
     url: https://festivali.rtsh.al/wp-json/wp/v2/pages
-    enabled: false
+    enabled: true
     thumbnails: true
     dedupe: albania
+    diff: true
+    only_text_changes: true
 
   - name: Albania FiK website - WP Posts
     label: 🇦🇱 festivali.rtsh.al - Posts
     type: wordpress
     url: https://festivali.rtsh.al/wp-json/wp/v2/posts
-    enabled: false
+    enabled: true
     thumbnails: true
     dedupe: albania
+    diff: true
+    only_text_changes: true
 
   - name: Greece - WP Media
     label: 🇬🇷 eurovision.ert.gr - Media
