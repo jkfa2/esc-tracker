@@ -76,14 +76,14 @@
 "url": "https://festivali.rtsh.al/wp-json/wp/v2/pages",
 "type": "wordpress",
 "mode": "",
-"enabled": false
+"enabled": true
 },
 "Albania FiK website - WP Posts": {
 "label": "🇦🇱 festivali.rtsh.al - Posts",
 "url": "https://festivali.rtsh.al/wp-json/wp/v2/posts",
 "type": "wordpress",
 "mode": "",
-"enabled": false
+"enabled": true
 },
 "Greece - WP Media": {
 "label": "🇬🇷 eurovision.ert.gr - Media",
