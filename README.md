@@ -358,6 +358,14 @@ The other one stays silent, and still catches it if the first one misses it.
       dedupe: bnt
       dedupe_id: '(\d+)news\.html'
   ```
+- **WordPress media items** are only compared by the address of their file, never by their title: a picture often has the
+  same title as the post it belongs to, and must not make that post look like a duplicate.
+- **Nothing disappears silently.** The log says for every skipped duplicate why it was skipped (same address, same headline,
+  same article number…), and the last line of the run lists them all with the watcher's name:
+  ```
+  1 duplicate item(s) not announced again:
+    - Greece - WP Posts: Η πρώτη συμμετοχή… (same headline)
+  ```
 - It only applies to new items (new feed entries, new links, new posts, new sitemap URLs), not to changed pages or text diffs.
 - Use one name per group, and give **all** watchers that can see the same article that name (for example both `rtsh.al` watchers).
   Different groups never affect each other. `dedupe: true` puts a watcher in the group `default`;

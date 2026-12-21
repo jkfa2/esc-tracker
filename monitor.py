@@ -418,6 +418,7 @@ class Ctx:
         self._pending: list[tuple[str, str]] = []              # keys of the watcher being checked, saved once it is delivered
         self._ann_new = False
         self.dedupe_skipped = 0
+        self.dedupe_list: list[str] = []  # 'watcher: title (why)' of every skipped duplicate in this run
         self._meta: dict[str, dict] = {}                       # article url -> {image, title, description} (this run)
         self._meta_bad: set[str] = set()                       # hosts whose article pages failed in this run
         self._meta_fetches: dict[str, int] = {}                # watcher -> article pages opened in this run
@@ -454,12 +455,15 @@ class Ctx:
         if not keys:
             return True
         seen = self._ann_load().get(group, {})
-        dup = any(k in seen for k in keys)
+        hit = next((k for k in keys if k in seen), None)
         self._pending += [(group, k) for k in keys]  # also remember the other spelling of a duplicate
-        if dup:
+        if hit:
+            why = {"u": "same address", "s": "same address on another sub-domain", "t": "same headline",
+                   "i": "same article number"}.get(hit[0], "same item")
             self.dedupe_skipped += 1
-            log(f"    = not announced again (already sent by another source): {clean(title or url, 90)}")
-        return not dup
+            self.dedupe_list.append(f"{w.get('name', '?')}: {clean(title or url, 70)} ({why})")
+            log(f"    = not announced again (already sent by another source, {why}): {clean(title or url, 90)}")
+        return not hit
 
     def commit_dedupe(self) -> None:
         if not self._pending:
@@ -962,6 +966,7 @@ def check_wp(w: dict, prev: dict | None, ctx: Ctx):
     kw = compile_keywords(w)
     ign = [re.compile(p) for p in w.get("ignore_patterns", [])]
     cur: dict[str, dict] = {}
+    media_ids: set[str] = set()    # ids of media items (they have a file), only for this run
     thumbs: dict[str, str] = {}    # id -> small picture (media items), kept only for this run
     featured: dict[str, int] = {}  # id -> featured image id (posts and pages), kept only for this run
     total = None
@@ -986,6 +991,8 @@ def check_wp(w: dict, prev: dict | None, ctx: Ctx):
             t = it.get("title")
             t = t.get("rendered") if isinstance(t, dict) else t
             media_file = it.get("source_url") if it.get("mime_type") else None  # media item: the file itself
+            if media_file:
+                media_ids.add(str(it["id"]))
             # a media item's own 'link' is an attachment page that many sites switch off (404): link the file instead,
             # and when the item has no title show the file name instead of its numeric slug
             cur[str(it["id"])] = {
@@ -1019,8 +1026,10 @@ def check_wp(w: dict, prev: dict | None, ctx: Ctx):
     if prev is None:
         return state, []
 
+    # media items are compared by their file address only: a picture often has the same title as the post it belongs to,
+    # and must not make that post look like a duplicate
     new = [(i, v) for i, v in cur.items() if i not in seen and kw_ok(kw, v["title"], v["link"], v.get("text"))
-           and ctx.fresh(w, v["link"], v["title"])]
+           and ctx.fresh(w, v["link"], None if i in media_ids else v["title"])]
     mod = [(i, v, seen[i]) for i, v in cur.items()
            if report_mod and i in seen and v["modified"] != seen[i].get("modified")
            and kw_ok(kw, v["title"], v["link"], v.get("text"))]
@@ -2017,7 +2026,9 @@ def cmd_run(args) -> None:
         ctx.save_translations()
         ctx.save_announced()
     if ctx.dedupe_skipped:
-        log(f"{ctx.dedupe_skipped} duplicate item(s) not announced again")
+        log(f"{ctx.dedupe_skipped} duplicate item(s) not announced again:")
+        for line in ctx.dedupe_list[:15]:
+            log(f"  - {line}")
     if ctx._tr_count:
         log(f"translated {ctx._tr_count} characters this run")
     if not args.dry_run and not args.only:
