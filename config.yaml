@@ -130,7 +130,7 @@ watchers:
     label: 🇦🇱 festivali.rtsh.al - Pages
     type: wordpress
     url: https://festivali.rtsh.al/wp-json/wp/v2/pages
-    enabled: true
+    enabled: false
     thumbnails: true
     dedupe: albania
 
@@ -138,7 +138,7 @@ watchers:
     label: 🇦🇱 festivali.rtsh.al - Posts
     type: wordpress
     url: https://festivali.rtsh.al/wp-json/wp/v2/posts
-    enabled: true
+    enabled: false
     thumbnails: true
     dedupe: albania
 
