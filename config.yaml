@@ -355,6 +355,10 @@ watchers:
     watch: [resume_from.title]
     link_fallback: https://tvrplus.ro/eurovision
     dedupe: romania
+    image: [poster_art_image, landscape_banner]
+    image_base: https://ir.cdn.dejacast.com/width=325,dpr=2/
+    thumbnails: true
+    link: https://tvrplus.ro/show/{slug}
 
   # ═══════════════════════════════════════════════════════════════════════════
   # 4. GENERAL PAGES
