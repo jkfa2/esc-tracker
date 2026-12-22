@@ -1625,7 +1625,15 @@ def check_json(w: dict, prev: dict | None, ctx: Ctx):
     kw = compile_keywords(w)
 
     def fill(tpl: str, item: dict, chain: list[dict]) -> str:
+        """The template with its {fields} filled in, or '' when one of them has no value for this item."""
+        vals = [_json_first(item, chain, m.strip()) for m in re.findall(r"\{([^{}]+)\}", tpl)]
+        if not all(vals):
+            return ""
         return re.sub(r"\{([^{}]+)\}", lambda m: _json_first(item, chain, m.group(1).strip()), tpl)
+
+    image_f = w.get("image")
+    image_base = w.get("image_base", "")
+    images: dict[str, str] = {}  # id -> picture address, only for this run
 
     cur: dict[str, dict] = {}
     for item, chain in nodes:
@@ -1633,18 +1641,25 @@ def check_json(w: dict, prev: dict | None, ctx: Ctx):
         if not ident:
             continue
         title = clean(_json_first(item, chain, title_f), 150) or ident
-        own = fill(w["link"], item, chain) if w.get("link") else _json_first(item, chain, ["link", "url"])
+        own = (fill(w["link"], item, chain) if w.get("link") else "") or _json_first(item, chain, ["link", "url"])
         link = own or w.get("link_fallback") or w["url"]  # no address of its own: the page a person should open
         group = clean(_json_first(item, chain, w["group"]), 80) if w.get("group") else ""
+        pic = _json_first(item, chain, image_f) if image_f else ""
+        if pic:
+            images[ident] = urljoin(image_base, pic) if image_base else pic
         cur[ident] = {"title": title, "link": link, "own": bool(own), "group": group,
                       "summary": clean(_json_first(item, chain, summary_f), 160) if summary_f else "",
                       "watch": {f: clean(_json_first(item, chain, f), 120) for f in watch}}
+    if prev is not None and "items" not in prev:  # state of an earlier watcher type under this name: start fresh
+        prev = None
     seen = dict((prev or {}).get("items", {}))
     state = {"items": dict(list({**seen, **cur}.items())[-int(w.get("max_tracked", 3000)):])}
     if prev is None:
         return state, []
 
     def head(v: dict) -> str:
+        if re.match(r"https?://\S+$", v["title"]):  # an item without a name: its address, clickable as it is
+            return v["title"] + (f" · _{v['group'].replace('_', ' ')}_" if v["group"] else "")
         return md_link(v["title"], v["link"]) + (f" · _{v['group'].replace('_', ' ')}_" if v["group"] else "")
 
     new = [(i, v) for i, v in cur.items() if i not in seen and kw_ok(kw, v["title"], v["link"], v["summary"])
@@ -1658,6 +1673,19 @@ def check_json(w: dict, prev: dict | None, ctx: Ctx):
                 if a != b:
                     changed.append((i, v, f, a, b))
     gone = [(i, v) for i, v in seen.items() if i not in cur] if w.get("report_removed") else []
+    rich_notes: list[Note] = []
+    if image_f and ctx.thumbs_on(w) and new:  # no extra request needed: the pictures are in the data
+        cap = int(w.get("thumbnails_max", 25))
+        rest = []
+        for i, v in new:
+            if i in images and len(rich_notes) < cap:
+                tr = ctx.tr(w, v["title"])
+                body = "\n".join(x for x in (f"_{v['group'].replace('_', ' ')}_" if v["group"] else "",
+                                             v["summary"], f"🌐 **{clean(tr, 220).replace('*', '')}**" if tr else "") if x)
+                rich_notes.append(Note(v["title"], body, v["link"], image=images[i]))
+            else:
+                rest.append((i, v))
+        new = rest
     lines: list[str] = []
     for i, v in new[:15]:
         lines.append(f"🆕 {head(v)}" + (f"\n└ _{v['summary']}_" if v["summary"] else "") + ctx.tline(w, v["title"]))
@@ -1670,10 +1698,10 @@ def check_json(w: dict, prev: dict | None, ctx: Ctx):
     for i, v in gone[:10]:
         lines.append(f"🗑️ gone: {head(v)}")
     if not lines:
-        return state, []
+        return state, rich_notes
     parts = [f"{len(n)} {label}" for n, label in ((new, "new"), (changed, "changed"), (gone, "gone")) if n]
     link = new[0][1]["link"] if len(new) == 1 and not changed and not gone else w["url"]
-    return state, [Note(", ".join(parts), "\n".join(lines), link)]
+    return state, [Note(", ".join(parts), "\n".join(lines), link)] + rich_notes
 
 
 CHECKERS = {"sitemap": check_sitemap, "wordpress": check_wp, "rss": check_rss, "json": check_json,
@@ -2195,6 +2223,11 @@ def cmd_test(args) -> None:
         for i, v in list(data["items"].items())[:40]:
             print(f"{'✓ ' if kw_ok(kw, v['title'], v['link'], v['summary']) else '  '}{v['title']}"
                   + (f"   [{v['group']}]" if v["group"] else "") + f"\n      id: {i}   {v['link']}")
+        if w.get("image"):
+            print("\nPictures (the address each item's picture would have):")
+            for item, chain in _json_nodes(ctx.get(w["url"], w, params=w.get("params")).json(), w["items"])[:12]:
+                pic = _json_first(item, chain, w["image"])
+                print("   ", urljoin(w.get("image_base", ""), pic) if pic else "(no picture)")
     elif w["type"] == "rss":
         feed = feedparser.parse(ctx.get(w["url"], w).content)
         print(f"{len(feed.entries)} entries in the feed:")

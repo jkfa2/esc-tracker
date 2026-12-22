@@ -220,12 +220,20 @@ articles or videos. Use that address as `url`. If the address only works with ce
   An item whose id was not seen before is reported as new.
 - `title`: field(s) shown as the headline (default `name`, `title`, `headline`, `link`).
 - `link`: the address of an item. Default: the item's own `link`/`url` field. Or a template: `https://example.com/video/{slug}`.
+  An item that doesn't have all the fields of the template (a banner without `slug`) uses its own `link`/`url` instead.
   `link_fallback`: used when an item has no address of its own (default: the `url` of the watcher).
+- `image` and `image_base`, with `thumbnails: true`: a picture for each new item. `image` is the field with the picture
+  (several can be listed, the first that has a value is used, e.g. `[poster_art_image, landscape_banner]`). Pictures that
+  are given as a path (`artwork/x/poster.jpg`) need `image_base`, the start of the address: `https://cdn.example.com/`.
+  Every new item with a picture gets its own block with its picture (at most `thumbnails_max`, default 25, as no extra
+  request is needed); the others stay in the list message. `python monitor.py test "<name>"` shows the picture addresses.
+- Items without a name are shown as their address (clickable as it is).
 - `group`: a label shown next to the item. A field name starting with `^` means a field of the object around the item:
   `^title` is the title of the widget the item sits in (`^^` goes one level further out). Works in `id`, `title`, `link` too.
 - `summary`: field shown under a new item (default `description`; `summary: ""` for none).
 - `watch`: fields whose change on an existing item is reported (`old → new`), for example the latest episode of a series.
 - `report_removed: true`: also report items that disappeared. `keywords`, `dedupe`, `translate` work as everywhere else.
+- A leftover state file of an earlier watcher type under the same name is ignored: the first run records a baseline.
 - If the list can't be found (the address answers with an error, or the headers or a token are refused), the watcher
   fails with the reason instead of quietly seeing nothing. The first run only records what is there.
 - No login tokens in `config.yaml` when the repository is public. If an address works without the `authorization` header
