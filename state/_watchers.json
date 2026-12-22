@@ -659,6 +659,13 @@
 "mode": "links",
 "enabled": true
 },
+"Romania - TVR Plus Eurovision": {
+"label": "🇷🇴 tvrplus.ro - Eurovision",
+"url": "https://tvrplus.ro/eurovision",
+"type": "page",
+"mode": "links",
+"enabled": true
+},
 "San Marino - Dreaming San Marino Song Contest Casting Page": {
 "label": "🇸🇲 dreamingsanmarinosongcontest.com - Casting",
 "url": "https://dreamingsanmarinosongcontest.com/casting/",
