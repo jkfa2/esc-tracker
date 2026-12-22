@@ -777,11 +777,9 @@ watchers:
     label: 🇱🇹 lrt.lt - Eurovizija page
     type: page
     url: https://www.lrt.lt/projektai/eurovizija
-    enabled: false   # javascript
+    enabled: true   # javascript
     mode: text
-    exclude_selectors: ["header", "footer", "nav"]
-    dedupe: lithuania
-    thumbnails: true
+    selector: 'div.article-block__content.article-block__content--lg-narrow'
 
   - name: Luxembourg - Homepage (EN)
     label: 🇱🇺 eurovision.rtl.lu - News (EN)
