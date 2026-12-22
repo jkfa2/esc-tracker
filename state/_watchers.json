@@ -190,6 +190,13 @@
 "mode": "",
 "enabled": true
 },
+"Romania - TVR Plus Eurovision": {
+"label": "🇷🇴 tvrplus.ro - Eurovision",
+"url": "https://api.dejacast.com/api/v2/pages/eurovision",
+"type": "json",
+"mode": "",
+"enabled": true
+},
 "Andorra - Eurovisió Search": {
 "label": "🇦🇩 rtva.ad - Eurovisió Search",
 "url": "https://www.rtva.ad/search?q=eurovisi&type=",
@@ -655,13 +662,6 @@
 "Romania - TVR Comunicate": {
 "label": "🇷🇴 tvr.ro - TVR Comunicate",
 "url": "http://www.tvr.ro/comunicate.html",
-"type": "page",
-"mode": "links",
-"enabled": true
-},
-"Romania - TVR Plus Eurovision": {
-"label": "🇷🇴 tvrplus.ro - Eurovision",
-"url": "https://tvrplus.ro/eurovision",
 "type": "page",
 "mode": "links",
 "enabled": true
