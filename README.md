@@ -8,6 +8,7 @@ Watches websites and pings you on Discord when something changes. Runs for free 
 | `wordpress` | Polls a WP REST endpoint (`/wp-json/wp/v2/posts`, `/media`, custom post types…). Reports new IDs and changed `modified` dates. Optionally shows **what changed in the text**. |
 | `rss` | Reports new feed items (title, summary, link), oldest first. |
 | `page` | Watches a whole page or one part of it (CSS selector). |
+| `json` | Reads any web address that answers with **JSON** (the data behind apps and sites that only show an empty page without JavaScript) and reports new items and changed values. |
 | `pdf` | Watches a PDF file and shows **which sentences changed**, even if the layout was re-flowed. |
 
 Everything is configured in **`config.yaml`**. The first run of a new watcher only records a baseline, so you won't get flooded.
@@ -184,6 +185,51 @@ changes after that point in a long article are not seen).
 - You get one message per child sitemap, so the diffs have room.
 
 ---
+
+## JSON data (`type: json`)
+
+Some sites (apps built with JavaScript) show an empty page to the monitor, but load their content from a JSON address. You find
+it in Chrome: open the page, press F12 → **Network** → **Fetch/XHR**, reload, and look for a response that contains the list of
+articles or videos. Use that address as `url`. If the address only works with certain headers, put them under `headers:`
+(the monitor sends them like a browser would; the header test notebook can find out which ones are really needed).
+
+```yaml
+  - name: Romania - TVR Plus Eurovision
+    label: 🇷🇴 tvrplus.ro - Eurovision
+    type: json
+    url: https://api.dejacast.com/api/v2/pages/eurovision
+    headers:
+      x-app-version: '1.3.1'
+      x-device-language: ro
+      x-device-os: web
+      x-platform-slug: tvrplus
+      x-profile-id: '401076'
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36
+    items: layout.widgets[*].items[*]
+    id: [show_id, link]
+    title: [name, link]
+    group: ^title
+    summary: description
+    watch: [resume_from.title]
+    link_fallback: https://tvrplus.ro/eurovision
+```
+
+- `items` (required): where the list is. `layout.widgets[*].items[*]` means: in `layout`, in every element of `widgets`, in every
+  element of `items`. Check it with `python monitor.py test "<name>"`: it prints every item it finds.
+- `id`: which field identifies an item (the first one that has a value is used; default `id`, `uuid`, `slug`, `link`, `url`).
+  An item whose id was not seen before is reported as new.
+- `title`: field(s) shown as the headline (default `name`, `title`, `headline`, `link`).
+- `link`: the address of an item. Default: the item's own `link`/`url` field. Or a template: `https://example.com/video/{slug}`.
+  `link_fallback`: used when an item has no address of its own (default: the `url` of the watcher).
+- `group`: a label shown next to the item. A field name starting with `^` means a field of the object around the item:
+  `^title` is the title of the widget the item sits in (`^^` goes one level further out). Works in `id`, `title`, `link` too.
+- `summary`: field shown under a new item (default `description`; `summary: ""` for none).
+- `watch`: fields whose change on an existing item is reported (`old → new`), for example the latest episode of a series.
+- `report_removed: true`: also report items that disappeared. `keywords`, `dedupe`, `translate` work as everywhere else.
+- If the list can't be found (the address answers with an error, or the headers or a token are refused), the watcher
+  fails with the reason instead of quietly seeing nothing. The first run only records what is there.
+- No login tokens in `config.yaml` when the repository is public. If an address works without the `authorization` header
+  (try it), leave it out.
 
 ## PDF files
 

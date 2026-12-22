@@ -48,7 +48,7 @@ DEFAULT_UA = (
     "Chrome/124.0 Safari/537.36 site-monitor"
 )
 MAX_STORED_TEXT = 60_000
-COLORS = {"page": 0xF1C40F, "wordpress": 0x3498DB, "rss": 0xE67E22, "sitemap": 0x2ECC71, "pdf": 0x9B59B6,
+COLORS = {"page": 0xF1C40F, "wordpress": 0x3498DB, "rss": 0xE67E22, "sitemap": 0x2ECC71, "pdf": 0x9B59B6, "json": 0x1ABC9C,
           "error": 0xE74C3C, "status": 0x95A5A6}
 
 # Name and picture of the Discord bot. These are the defaults; `bot_name:` / `bot_avatar:` under `defaults:` in
@@ -1566,7 +1566,117 @@ def missing_aware(fn):
     return run
 
 
-CHECKERS = {"sitemap": check_sitemap, "wordpress": check_wp, "rss": check_rss,
+# --------------------------------------------------------------------------- JSON (any API that returns JSON)
+
+def _json_nodes(root, path: str) -> list[tuple[dict, list[dict]]]:
+    """Items at a path like 'layout.widgets[*].items[*]' as (item, [outer objects it sits in]). `[*]` = every element."""
+    cur: list[tuple[object, list]] = [(root, [])]
+    for tok in re.findall(r"\[\*\]|[^.\[\]]+", path):
+        nxt: list[tuple[object, list]] = []
+        for node, chain in cur:
+            if tok == "[*]":
+                if isinstance(node, list):
+                    nxt += [(x, chain) for x in node]
+            elif isinstance(node, dict) and tok in node:
+                nxt.append((node[tok], chain + [node]))
+            elif isinstance(node, list) and tok.isdigit() and int(tok) < len(node):
+                nxt.append((node[int(tok)], chain))
+        cur = nxt
+    return [(n, c) for n, c in cur if isinstance(n, dict)]
+
+
+def _json_get(item: dict, chain: list[dict], name: str):
+    """Field of an item: 'name', 'resume_from.title', or '^title' = field of the object around it ('^^' = one further out)."""
+    up = len(name) - len(name.lstrip("^"))
+    obj = item if up == 0 else (chain[-up] if len(chain) >= up else {})
+    for part in name.lstrip("^").split("."):
+        obj = obj.get(part) if isinstance(obj, dict) else None
+        if obj is None:
+            return None
+    return obj
+
+
+def _json_first(item: dict, chain: list[dict], names) -> str:
+    for n in ([names] if isinstance(names, str) else names):
+        v = _json_get(item, chain, n)
+        if v not in (None, "", [], {}):
+            return str(v) if not isinstance(v, (dict, list)) else json.dumps(v, ensure_ascii=False)
+    return ""
+
+
+def check_json(w: dict, prev: dict | None, ctx: Ctx):
+    path = w.get("items")
+    if not path:
+        raise ValueError("type json needs `items:`, the path to the list, for example layout.widgets[*].items[*]")
+    r = ctx.get(w["url"], w, params=w.get("params"))
+    try:
+        doc = r.json()
+    except ValueError:
+        raise ValueError(f"response is not JSON (content-type {r.headers.get('content-type')})") from None
+    nodes = _json_nodes(doc, path)
+    if not nodes:
+        hint = f" The API says: {clean(json.dumps({k: doc[k] for k in ('error', 'error_code', 'message') if k in doc}), 120)}" \
+            if isinstance(doc, dict) and any(k in doc for k in ("error", "error_code", "message")) else ""
+        raise ValueError(f"nothing found at items: {path}.{hint} (changed API, or headers/token rejected?)")
+    id_f = w.get("id", ["id", "uuid", "slug", "link", "url"])
+    title_f = w.get("title", ["name", "title", "headline", "link"])
+    watch = [w["watch"]] if isinstance(w.get("watch"), str) else list(w.get("watch", []))
+    summary_f = w.get("summary", "description")
+    kw = compile_keywords(w)
+
+    def fill(tpl: str, item: dict, chain: list[dict]) -> str:
+        return re.sub(r"\{([^{}]+)\}", lambda m: _json_first(item, chain, m.group(1).strip()), tpl)
+
+    cur: dict[str, dict] = {}
+    for item, chain in nodes:
+        ident = _json_first(item, chain, id_f)
+        if not ident:
+            continue
+        title = clean(_json_first(item, chain, title_f), 150) or ident
+        own = fill(w["link"], item, chain) if w.get("link") else _json_first(item, chain, ["link", "url"])
+        link = own or w.get("link_fallback") or w["url"]  # no address of its own: the page a person should open
+        group = clean(_json_first(item, chain, w["group"]), 80) if w.get("group") else ""
+        cur[ident] = {"title": title, "link": link, "own": bool(own), "group": group,
+                      "summary": clean(_json_first(item, chain, summary_f), 160) if summary_f else "",
+                      "watch": {f: clean(_json_first(item, chain, f), 120) for f in watch}}
+    seen = dict((prev or {}).get("items", {}))
+    state = {"items": dict(list({**seen, **cur}.items())[-int(w.get("max_tracked", 3000)):])}
+    if prev is None:
+        return state, []
+
+    def head(v: dict) -> str:
+        return md_link(v["title"], v["link"]) + (f" · _{v['group'].replace('_', ' ')}_" if v["group"] else "")
+
+    new = [(i, v) for i, v in cur.items() if i not in seen and kw_ok(kw, v["title"], v["link"], v["summary"])
+           and ctx.fresh(w, v["link"] if v.get("own") else None, v["title"])]
+    changed = []
+    for i, v in cur.items():
+        old = seen.get(i)
+        if old and kw_ok(kw, v["title"], v["link"]):
+            for f in watch:
+                a, b = (old.get("watch") or {}).get(f, ""), v["watch"].get(f, "")
+                if a != b:
+                    changed.append((i, v, f, a, b))
+    gone = [(i, v) for i, v in seen.items() if i not in cur] if w.get("report_removed") else []
+    lines: list[str] = []
+    for i, v in new[:15]:
+        lines.append(f"🆕 {head(v)}" + (f"\n└ _{v['summary']}_" if v["summary"] else "") + ctx.tline(w, v["title"]))
+    if len(new) > 15:
+        lines.append(f"… and {len(new) - 15} more new")
+    for i, v, f, a, b in changed[:10]:
+        lines.append(f"✏️ {head(v)}\n└ {f}: {a or '–'} → {b or '–'}")
+    if len(changed) > 10:
+        lines.append(f"… and {len(changed) - 10} more changed")
+    for i, v in gone[:10]:
+        lines.append(f"🗑️ gone: {head(v)}")
+    if not lines:
+        return state, []
+    parts = [f"{len(n)} {label}" for n, label in ((new, "new"), (changed, "changed"), (gone, "gone")) if n]
+    link = new[0][1]["link"] if len(new) == 1 and not changed and not gone else w["url"]
+    return state, [Note(", ".join(parts), "\n".join(lines), link)]
+
+
+CHECKERS = {"sitemap": check_sitemap, "wordpress": check_wp, "rss": check_rss, "json": check_json,
             "page": missing_aware(check_page), "pdf": missing_aware(check_pdf)}
 
 
@@ -2080,6 +2190,11 @@ def cmd_test(args) -> None:
             has = f"  [text: {len(v['text'])} chars]" if "text" in v else ""
             print(f"{'✓ ' if kw_ok(kw, v['title'], v['link'], v.get('text')) else '  '}#{i}  "
                   f"{short_ts(v['modified'])}  {v['title']}  {v['link']}{has}")
+    elif w["type"] == "json":
+        print(f"{len(data['items'])} item(s) found at {w['items']}:\n")
+        for i, v in list(data["items"].items())[:40]:
+            print(f"{'✓ ' if kw_ok(kw, v['title'], v['link'], v['summary']) else '  '}{v['title']}"
+                  + (f"   [{v['group']}]" if v["group"] else "") + f"\n      id: {i}   {v['link']}")
     elif w["type"] == "rss":
         feed = feedparser.parse(ctx.get(w["url"], w).content)
         print(f"{len(feed.entries)} entries in the feed:")
