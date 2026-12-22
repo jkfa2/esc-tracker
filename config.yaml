@@ -301,8 +301,63 @@ watchers:
   #      - diff_fields: true. Use with /media as those have no content. You can e.g. use ["description", "caption"]
   #    (Media items have no content; for those use: diff: true  +  diff_fields: ["description", "caption"])
 
+  
   # ═══════════════════════════════════════════════════════════════════════════
-  # 3. GENERAL PAGES
+  # 3. JSON DATA (`type: json`)
+  #    For sites and apps that show an empty page without JavaScript but load their content
+  #    from a JSON address. Find it in Chrome: F12 → Network → Fetch/XHR → reload the page →
+  #    look for a response that contains the list of articles or videos.
+  #    Reports new items, and optionally changes of chosen values. The first run only records what is there.
+  #    Required:
+  #      - url: the JSON address.
+  #      - items: where the list is in the data. `layout.widgets[*].items[*]` means: inside `layout`,
+  #        in every element of `widgets`, in every element of `items`.
+  #        Check it with: python monitor.py test "<name>" (it prints every item found).
+  #    Optional:
+  #      - headers: headers the address needs (indented list, one `name: value` per line). Leave out
+  #        login tokens (`authorization`) if it works without them: this file is not secret!
+  #      - user_agent: browser identification, some APIs refuse requests without one.
+  #      - params: extra query parameters for the address (indented, like for WordPress).
+  #      - id: field that identifies an item, e.g. id: [show_id, link]. First one with a value is used.
+  #        Default: id, uuid, slug, link, url. An id that was not seen before = new item.
+  #      - title: field(s) used as the headline, e.g. title: [name, link]. Default: name, title, headline, link.
+  #      - link: address of an item. Default: the item's own `link`/`url` field. Or a template: https://x.com/video/{slug}
+  #      - link_fallback: address used when an item has none of its own (default: the `url` above).
+  #      - group: label shown next to the item. `^title` = the title of the object around the item
+  #        (here: the carousel it sits in). `^^` goes one level further out.
+  #      - summary: field shown under a new item. Default: description. `summary: ""` = none.
+  #      - watch: fields whose change on an existing item is reported as old → new,
+  #        e.g. watch: [resume_from.title] for the latest episode of a series.
+  #      - report_removed: true/false. Also report items that disappeared. Default false.
+  #      - max_tracked: how many items to remember. Default 3000.
+  #      - keywords, dedupe, translate, label, enabled: work as everywhere else.
+  #    If the list can't be found (address answers with an error, headers refused, data changed),
+  #    the watcher fails with the reason, instead of quietly seeing nothing.
+  # ═══════════════════════════════════════════════════════════════════════════
+
+  - name: Romania - TVR Plus Eurovision
+    label: 🇷🇴 tvrplus.ro - Eurovision
+    type: json
+    url: https://api.dejacast.com/api/v2/pages/eurovision
+    enabled: true
+    headers:
+      x-app-version: '1.3.1'
+      x-device-language: ro
+      x-device-os: web
+      x-platform-slug: tvrplus
+      x-profile-id: '401076'
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36
+    items: layout.widgets[*].items[*]
+    id: [show_id, link]
+    title: [name, link]
+    group: ^title
+    summary: description
+    watch: [resume_from.title]
+    link_fallback: https://tvrplus.ro/eurovision
+    dedupe: romania
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # 4. GENERAL PAGES
   #    mode: text  (default) → the page gets EDITED: shows the changed lines
   #    mode: links           → a LIST that grows: shows only new links
   #    Optional: 
@@ -1126,7 +1181,7 @@ watchers:
   #        keywords: ["songfestival", "eurovisie"]
 
   # ═══════════════════════════════════════════════════════════════════════════
-  # 4. RSS / ATOM
+  # 5. RSS / ATOM
   #    Reports each new item.
   #    Optional:
   #      - keywords: filter on specific keywords. Matches with beginning (so "Eurovis" finds "Eurovision"). For exact matches use = (e.g. =esc).
