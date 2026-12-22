@@ -165,6 +165,7 @@ watchers:
     diff: true
     thumbnails: true
     dedupe: greece
+    only_text_changes: true
 
   - name: Greece - WP Pages
     label: 🇬🇷 eurovision.ert.gr - Pages
