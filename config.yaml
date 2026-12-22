@@ -1007,16 +1007,6 @@ watchers:
     keywords: ["eurovision", "selectia nationala", "selecția națională"]
     dedupe: romania
     thumbnails: true
-
-  - name: Romania - TVR Plus Eurovision
-    label: 🇷🇴 tvrplus.ro - Eurovision
-    type: page
-    url: https://tvrplus.ro/eurovision
-    enabled: true
-    mode: links
-    exclude_selectors: ["div.r-5v6cpj.r-1lfk4ww > div > div.r-1awozwy.r-6koalj"]
-    dedupe: romania
-    thumbnails: true
     
   - name: San Marino - Dreaming San Marino Song Contest Casting Page
     label: 🇸🇲 dreamingsanmarinosongcontest.com - Casting
