@@ -778,7 +778,7 @@ watchers:
     label: 🇱🇹 lrt.lt - Eurovizija page
     type: page
     url: https://www.lrt.lt/projektai/eurovizija
-    enabled: true   # javascript
+    enabled: false   # javascript
     mode: text
     selector: 'li:nth-child(24)'
 
