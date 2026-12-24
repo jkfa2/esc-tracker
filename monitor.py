@@ -1604,6 +1604,17 @@ def _json_first(item: dict, chain: list[dict], names) -> str:
     return ""
 
 
+def _json_image_url(w: dict, pic: str) -> str:
+    """The full address of a picture found in JSON: `image_replace` swaps placeholders (e.g. $recipe -> 640xn),
+    `image_base` is put in front of a path (a base ending in // such as https:// is simply put in front)."""
+    for old, new in (w.get("image_replace") or {}).items():
+        pic = pic.replace(str(old), str(new))
+    base = w.get("image_base", "")
+    if not base:
+        return pic
+    return base + pic if base.endswith("//") else urljoin(base, pic)
+
+
 def check_json(w: dict, prev: dict | None, ctx: Ctx):
     path = w.get("items")
     if not path:
@@ -1632,7 +1643,6 @@ def check_json(w: dict, prev: dict | None, ctx: Ctx):
         return re.sub(r"\{([^{}]+)\}", lambda m: _json_first(item, chain, m.group(1).strip()), tpl)
 
     image_f = w.get("image")
-    image_base = w.get("image_base", "")
     images: dict[str, str] = {}  # id -> picture address, only for this run
 
     cur: dict[str, dict] = {}
@@ -1646,7 +1656,7 @@ def check_json(w: dict, prev: dict | None, ctx: Ctx):
         group = clean(_json_first(item, chain, w["group"]), 80) if w.get("group") else ""
         pic = _json_first(item, chain, image_f) if image_f else ""
         if pic:
-            images[ident] = urljoin(image_base, pic) if image_base else pic
+            images[ident] = _json_image_url(w, pic)
         cur[ident] = {"title": title, "link": link, "own": bool(own), "group": group,
                       "summary": clean(_json_first(item, chain, summary_f), 160) if summary_f else "",
                       "watch": {f: clean(_json_first(item, chain, f), 120) for f in watch}}
@@ -2227,7 +2237,7 @@ def cmd_test(args) -> None:
             print("\nPictures (the address each item's picture would have):")
             for item, chain in _json_nodes(ctx.get(w["url"], w, params=w.get("params")).json(), w["items"])[:12]:
                 pic = _json_first(item, chain, w["image"])
-                print("   ", urljoin(w.get("image_base", ""), pic) if pic else "(no picture)")
+                print("   ", _json_image_url(w, pic) if pic else "(no picture)")
     elif w["type"] == "rss":
         feed = feedparser.parse(ctx.get(w["url"], w).content)
         print(f"{len(feed.entries)} entries in the feed:")

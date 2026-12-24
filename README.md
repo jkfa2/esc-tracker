@@ -227,6 +227,8 @@ articles or videos. Use that address as `url`. If the address only works with ce
   are given as a path (`artwork/x/poster.jpg`) need `image_base`, the start of the address: `https://cdn.example.com/`.
   Every new item with a picture gets its own block with its picture (at most `thumbnails_max`, default 25, as no extra
   request is needed); the others stay in the list message. `python monitor.py test "<name>"` shows the picture addresses.
+- `image_replace`: swaps a placeholder inside the picture value, e.g. `{'$recipe': '1888xn'}` for addresses like
+  `ichef.bbci.co.uk/images/ic/$recipe/p0pr2z55.jpg`. A picture without `https://` can get it with `image_base: https://`.
 - Items without a name are shown as their address (clickable as it is).
 - `group`: a label shown next to the item. A field name starting with `^` means a field of the object around the item:
   `^title` is the title of the widget the item sits in (`^^` goes one level further out). Works in `id`, `title`, `link` too.
