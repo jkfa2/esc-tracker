@@ -361,6 +361,23 @@ watchers:
     thumbnails: true
     link: https://tvrplus.ro/show/{slug}
 
+  - name: United Kingdom - BBC Media Centre v2
+    label: 🇬🇧 bbc.co.uk - Media Centre
+    type: json
+    url: 'https://corporate.api.bbci.co.uk/api/search/ipages-live/_search?sort=originalDate%3Adesc&size=10&from=0&q=%28tags.id.keyword%3AEurovision%29+AND+projectId.keyword%3Aipages-media-centre'
+    enabled: true
+    items: hits.hits[*]
+    id: _id
+    title: _source.name
+    link: '{_source.fullUrl}'
+    summary: _source.description
+    watch: [_source.modifiedDate]
+    dedupe: uk
+    image: _source.imageUrl
+    image_base: https://
+    image_replace: {'$recipe': '1888xn'}
+    thumbnails: true
+
   # ═══════════════════════════════════════════════════════════════════════════
   # 4. GENERAL PAGES
   #    mode: text  (default) → the page gets EDITED: shows the changed lines
@@ -1159,7 +1176,7 @@ watchers:
     label: 🇬🇧 bbc.co.uk - Media Center
     type: page
     url: https://www.bbc.co.uk/mediacentre/
-    enabled: true
+    enabled: false
     mode: links
     keywords: ["eurovision"]
     translate: false
