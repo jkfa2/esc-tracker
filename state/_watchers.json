@@ -197,6 +197,13 @@
 "mode": "",
 "enabled": true
 },
+"United Kingdom - BBC Media Centre v2": {
+"label": "🇬🇧 bbc.co.uk - Media Centre",
+"url": "https://corporate.api.bbci.co.uk/api/search/ipages-live/_search?sort=originalDate%3Adesc&size=10&from=0&q=%28tags.id.keyword%3AEurovision%29+AND+projectId.keyword%3Aipages-media-centre",
+"type": "json",
+"mode": "",
+"enabled": true
+},
 "Andorra - Eurovisió Search": {
 "label": "🇦🇩 rtva.ad - Eurovisió Search",
 "url": "https://www.rtva.ad/search?q=eurovisi&type=",
@@ -776,7 +783,7 @@
 "url": "https://www.bbc.co.uk/mediacentre/",
 "type": "page",
 "mode": "links",
-"enabled": true
+"enabled": false
 },
 "Albania - Fest Search RSS": {
 "label": "🇦🇱 rtsh.al - Fest Search RSS",
