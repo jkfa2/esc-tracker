@@ -315,6 +315,11 @@ a generic image. If no picture can be found, the message is sent without one. `t
 a watcher opens per run to look for pictures. You can switch it on for everything with `thumbnails: true` under
 `defaults:`, and off for one watcher with `thumbnails: false`.
 
+The log says where each RSS picture came from, or why there is none (`picture from feed: …`, `picture from article page
+(og:image): …`, `picture: none - …`, `no picture lookup for …: limit of 5 page loads reached`). A line
+`sent to Discord (1 message(s), 0.8s)` follows each delivery, and `Discord rate limit: waiting …` appears when Discord
+makes the monitor wait.
+
 **RSS:** each item gets its own picture, taken from the feed (the media tags and image attachments that many feeds carry, or
 the first real picture in the item's text). When a feed offers several sizes, the widest one is used. If the feed has none for that item, the monitor opens the article and uses
 its `og:image`, the picture the site itself shows when the article is shared. Not every site has one.

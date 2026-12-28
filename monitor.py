@@ -541,6 +541,10 @@ class Ctx:
         host = urlparse(url).netloc.lower()
         n = self._meta_fetches.get(w["name"], 0)
         if host in self._meta_bad or host in self.dead_hosts or n >= int(w.get("thumbnails_max", 5)):
+            why = ("limit of %d page loads for this watcher reached (thumbnails_max)" % int(w.get("thumbnails_max", 5))
+                   if n >= int(w.get("thumbnails_max", 5)) and host not in self._meta_bad and host not in self.dead_hosts
+                   else f"{host} was unreachable earlier in this run")
+            log(f"    (no picture lookup for {url[:80]}: {why})")
             return {}
         self._meta_fetches[w["name"]] = n + 1
         meta: dict = {}
@@ -1163,8 +1167,18 @@ def check_rss(w: dict, prev: dict | None, ctx: Ctx):
         image = None
         if pics:  # the item's own picture from the feed; if the feed has none, the article page's og:image
             image = rss_image(e, e.get("link") or w["url"])
+            src = "feed" if image else ""
+            meta = None
             if not image and e.get("link"):
-                image = ctx.page_meta(w, e["link"]).get("image")
+                meta = ctx.page_meta(w, e["link"])
+                image = meta.get("image")
+                src = "article page (og:image)" if image else ""
+            if image:
+                log(f"    picture from {src}: {image[:110]}")
+            else:
+                log("    picture: none - the feed has none and " + (
+                    "the article has no og:image" if meta else ("the article page was not read (see the line above)"
+                                                                 if e.get("link") else "the item has no link")))
         notes.append(Note(clean(e.get("title"), 250) or "(untitled)", body.strip(), e.get("link"), image=image))
     if len(new_ids) > max_n:
         notes.append(Note(f"… and {len(new_ids) - max_n} more new items", "", w["url"]))
@@ -1800,7 +1814,9 @@ def send_discord(webhook: str, source: str, wtype: str, notes: list[Note]) -> No
         for _ in range(4):
             r = post(batch, with_files)
             if r.status_code == 429:
-                time.sleep(float(r.json().get("retry_after", 2)) + 0.5)
+                wait = float(r.json().get("retry_after", 2)) + 0.5
+                log(f"    Discord rate limit: waiting {wait:.1f}s before sending again")
+                time.sleep(wait)
                 continue
             if with_files and r.status_code in (400, 413):  # refused with the pictures attached: send without them
                 log(f"    (Discord refused the attached pictures: HTTP {r.status_code}; sent with picture links instead)")
@@ -1852,7 +1868,9 @@ def deliver(w: dict, notes: list[Note], dry_run: bool) -> None:
     webhook = os.environ.get("DISCORD_WEBHOOK_URL")
     if not webhook:
         raise RuntimeError("DISCORD_WEBHOOK_URL is not set")
+    t0 = time.time()
     send_discord(webhook, label(w), w["type"], notes)
+    log(f"    sent to Discord ({len(notes)} message(s), {time.time() - t0:.1f}s)")
 
 
 # --------------------------------------------------------------------------- state + runner
