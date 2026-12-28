@@ -34,7 +34,7 @@
 "url": "https://maltaeurovision.mt/sitemap_index.xml",
 "type": "sitemap",
 "mode": "",
-"enabled": false
+"enabled": true
 },
 "Moldova - Sitemap": {
 "label": "🇲🇩 eurovision.md - Sitemap",
@@ -1011,7 +1011,7 @@
 },
 "Switzerland - Blick RSS": {
 "label": "🇨🇭 blick.ch - Eurovision RSS",
-"url": "https://www.blick.ch/people-tv/tv/rss.xml",
+"url": "https://www.blick.ch/people-tv/rss.xml",
 "type": "rss",
 "mode": "",
 "enabled": true
