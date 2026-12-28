@@ -64,7 +64,7 @@ watchers:
     label: 🇲🇹 maltaeurovision.mt - Sitemap
     type: sitemap
     url: https://maltaeurovision.mt/sitemap_index.xml
-    enabled: false  # not necessary as WP picks up same stuff
+    enabled: true  # not necessary as WP picks up same stuff
     deep: true
     translate: false
     dedupe: malta
@@ -1462,7 +1462,7 @@ watchers:
   - name: Switzerland - Blick RSS
     label: 🇨🇭 blick.ch - Eurovision RSS
     type: rss
-    url: https://www.blick.ch/people-tv/tv/rss.xml
+    url: https://www.blick.ch/people-tv/rss.xml
     enabled: true
     keywords: ["=esc", "eurovision", "song contest"]
     thumbnails: true
