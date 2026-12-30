@@ -1466,6 +1466,8 @@ watchers:
     enabled: true
     keywords: ["=esc", "eurovision", "song contest"]
     thumbnails: true
+    dedupe: blick
+    dedupe_id: '/([^/]+)/[a-z0-9]{7}$'
 
   - name: Ukraine - Corp Suspilne Feed
     label: 🇺🇦 corp.suspilne.media - RSS
